@@ -6,7 +6,7 @@
 
 Compare two versions of a public or sanitized interface. Understand **what changed**, **which callers may be affected**, and **what to test before rollout** — with a reviewed, source-linked report instead of an opaque PASS/FAIL.
 
-**[Request a scoped paid review on the website](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/#/quote)** · [GitHub quote form (alternative)](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) · **[See a sample report](demo/README.md)** · [Start a focused free pilot](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/#/pilot)
+**[Request a scoped paid review on the website](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/#/quote)** · [GitHub quote form (alternative)](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) · **[View sample report (PDF)](demo/stripe-openapi-sample-report.pdf)** · [Start a focused free pilot](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/#/pilot)
 
 > **Service today:** supervised contract analysis and manual review. No unattended hosted analysis API or automated checkout. Share only public or sanitized material; pricing and delivery terms are agreed before paid work.
 
@@ -23,6 +23,8 @@ Compare two versions of a public or sanitized interface. Understand **what chang
 **Your deliverable:** a human-readable compatibility assessment with traceable findings, relevant input hashes when available, and practical verification steps. Structured JSON and an HTML report can be included when supported and agreed for the scoped engagement.
 
 ## Preview the deliverable
+
+**[View the one-page OpenAPI sample report (PDF)](demo/stripe-openapi-sample-report.pdf)**. This example uses public Stripe schemas; it is not a Stripe engagement or a live API test. The report identifies one contract change and makes its incomplete coverage explicit.
 
 [![Preview of ChangeProof synthetic MCP and OpenAPI compatibility report](docs/assets/compatibility-demo-preview.svg)](demo/README.md)
 
