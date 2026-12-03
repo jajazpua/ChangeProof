@@ -6,11 +6,19 @@
 
 Compare two versions of a public or sanitized interface. Understand **what changed**, **which callers may be affected**, and **what to test before rollout** — with a reviewed, source-linked report instead of an opaque PASS/FAIL.
 
-**[Request a scoped paid review on the website](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/#/quote)** · [GitHub quote form (alternative)](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) · **[View sample report (PDF)](demo/stripe-openapi-sample-report.pdf)** · [Start a focused free pilot](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/#/pilot)
-
 > **Service today:** supervised contract analysis and manual review. No unattended hosted analysis API or automated checkout. Share only public or sanitized material; pricing and delivery terms are agreed before paid work.
 
 ---
+
+## Start with a $49 compatibility review
+
+Preparing an API release or changing an MCP tool? Send **two versions of one OpenAPI or MCP contract** and name **up to three operations or tools** your callers rely on.
+
+You get a short, evidence-linked report showing what changed, which callers may be affected, and what to test before rollout. This is a static contract review, not live testing or a guarantee of runtime compatibility.
+
+**[Request the $49 review](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/#/quote)** · [Request via GitHub](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) · [See a sample report (PDF)](demo/stripe-openapi-sample-report.pdf)
+
+$49 is the pilot price for this scope, subject to confirmation before work starts. Larger reviews are quoted separately. A request does not charge you. Use only public or sanitized definitions.
 
 ## A review you can act on
 
@@ -41,7 +49,7 @@ We publish the inputs, reasoning and limitations available for each case. These 
 | **UniFi Network API** — version 10.4.57 → 11.0.97 | [OpenAPI compatibility report](ChangeProof_UniFi_68_Validated_Pilot_Report.md) identifying the switch-stack response migration and related model changes. Static analysis; no confirmed production client failure. |
 | **Immich #28325** — deprecated audio-codec value removed | [Scoped OpenAPI case](pilots/immich-28325/README.md): recorded offline ChangeProof staging run and independent schema checks. One enum removal affects two request fields; no live server or client failure is claimed. |
 | **Apache ShenYu** — MCP contract changes | [Reproducible synthetic regression fixture](pilots/shenyu-7935/README.md) with recorded ChangeProof findings and independent checks; [upstream PR #8309](https://github.com/apache/shenyu/pull/8309). Not a deployed runtime integration. |
-| **Denkeeper** — descriptor drift | [Synthetic MCP fixture and analysis](pilots/denkeeper-583/README.md) covering schema, output and annotation changes; 44 scoped offline checks reported. Not a Denkeeper runtime test. |
+| **Denkeeper** — descriptor drift | [Synthetic MCP fixture and analysis](pilots/denkeeper-583/README.md) covering schema, output and annotation changes; a [RugSnare maintainer independently ran the fixture verifier and reported 44 passing checks](https://github.com/Temikus/denkeeper/issues/583#issuecomment-7329772108). Not a Denkeeper runtime test or endorsement. |
 | **Playwright MCP** — schema export audit | [Manual source-linked review](https://github.com/jajazpua/ChangeProof/blob/415a46e13ab2c132ecfde931ddb7ecf5f081117b/pilots/playwright-mcp-1828/README.md); **not** a ChangeProof engine run. |
 
 **[View the complete evidence and case-study index](docs/PUBLIC_EVIDENCE.md)** · [How evidence is checked](docs/VERIFICATION.md)
@@ -50,7 +58,7 @@ We publish the inputs, reasoning and limitations available for each case. These 
 
 | | **Free compatibility pilot** | **Scoped paid review** |
 | --- | --- | --- |
-| **Best for** | One focused question about two public/sanitized MCP or OpenAPI versions. | A release or migration decision involving multiple changes, interfaces or higher review effort. |
+| **Best for** | One focused question about two public/sanitized MCP or OpenAPI versions. | A release or migration decision. Start with the $49 scope above; larger reviews are quoted separately. |
 | **Scope** | A limited supervised assessment, subject to suitability and capacity. | Agreed deliverables, comparison boundaries and report format before work starts. |
 | **How to start** | **[Request a free pilot](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/#/pilot)** | **[Request a quote on our website](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/#/quote)** or [use GitHub](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) |
 
