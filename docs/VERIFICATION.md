@@ -10,6 +10,7 @@ The [Evidence checks workflow](../.github/workflows/evidence.yml) runs on pushes
 - Existing Denkeeper and ShenYu SHA-256 manifests match their files.
 - Independent checker regression tests pass.
 - Existing Denkeeper and ShenYu synthetic fixture verifiers pass.
+- The API Platform #8873 public fixture verifier checks file hashes, the exact added `required: ["id"]`, input validity and directional controls. It also checks the consistency of the recorded ChangeProof result; it does not execute the private analyzer or PHP.
 - The independent Immich verifier fetches and verifies the two pinned public source files.
 
 **Limits:** relative-link checking does not probe external websites, validate URL fragments, or handle every possible Markdown extension. Passing checks do not prove runtime compatibility, endorse upstream projects, or reproduce the proprietary engine. An upstream download failure fails the Immich step rather than claiming a successful source check.
@@ -27,6 +28,7 @@ python -m venv .venv
 .venv/bin/python -B -m unittest discover -s tests -v
 .venv/bin/python -B pilots/denkeeper-583/verify.py
 .venv/bin/python -B pilots/shenyu-7935/verify_fixture.py
+.venv/bin/python -B pilots/api-platform-8873/verify.py
 .venv/bin/python -B pilots/immich-28325/verify.py
 ```
 
@@ -35,3 +37,5 @@ On Windows, use `.venv\Scripts\python.exe` instead of `.venv/bin/python`. The re
 Tracked text uses LF line endings through [Git attributes](../.gitattributes), preserving evidence byte hashes on Windows as well as Linux and macOS.
 
 Historical fixture files and their manifests are preserved. A legitimate future change to a hashed fixture should update its manifest and explain why; never update hashes merely to conceal an unexpected mismatch.
+
+For API Platform #8873, the public verifier independently checks the published schema fixture and recorded result. The isolated PHP-factory execution and private-engine runs are explicitly recorded observations in that case's provenance. They are not rerun by this workflow, and the prepared Symfony/MCP negative test remains unexecuted as a full integration test.

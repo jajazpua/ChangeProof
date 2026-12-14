@@ -1,0 +1,68 @@
+--- a/tests/Functional/McpTest.php
++++ b/tests/Functional/McpTest.php
+@@ -635,6 +635,65 @@
+         self::assertStringContainsString('abc', $result['result']['content'][0]['text']);
+     }
+ 
++    /**
++     * Regression coverage for #8873: omitting a required URI variable must be
++     * rejected with an exact required-property validation error.
++     *
++     * Prepared privately against commit 87e14ee723dd901cc5ce890e4e4c9d414a78b5b3.
++     * Not executed as a Symfony/PHPUnit integration test in this audit.
++     */
++    public function testToolUriVariableIdIsRequiredWhenCallingTool(): void
++    {
++        if (!class_exists(McpBundle::class)) {
++            $this->markTestSkipped('MCP bundle is not installed');
++        }
++
++        if ($this->isMongoDB()) {
++            $this->markTestSkipped('MCP is not supported with MongoDB');
++        }
++
++        if (!$this->isPsr17FactoryAvailable()) {
++            $this->markTestSkipped('PSR-17 HTTP factory implementation not available (required for MCP)');
++        }
++
++        $client = self::createClient();
++        $sessionId = $this->initializeMcpSession($client);
++        // Use an actual JSON object for arguments; [] would encode as an array.
++        $res = $client->request('POST', '/mcp', [
++            'headers' => [
++                'Accept' => 'application/json, text/event-stream',
++                'Content-Type' => 'application/json',
++                'mcp-session-id' => $sessionId,
++            ],
++            'json' => [
++                'jsonrpc' => '2.0',
++                'id' => 2,
++                'method' => 'tools/call',
++                'params' => [
++                    'name' => 'get_item_by_id',
++                    'arguments' => new \stdClass(),
++                ],
++            ],
++        ]);
++        $result = $res->toArray(false);
++
++        self::assertArrayHasKey('error', $result);
++        self::assertSame(-32602, $result['error']['code']);
++        self::assertArrayNotHasKey('result', $result);
++        self::assertStringContainsString("Invalid parameters for tool 'get_item_by_id'", $result['error']['message']);
++        self::assertArrayHasKey('validation_errors', $result['error']['data']);
++        // The pinned mcp/sdk v0.9.0 exposes pointer, keyword and message only.
++        // Its root required-property error names each missing property in backticks.
++        // Matching plain 'id' could otherwise accept 'Invalid' for a different key.
++        $requiredErrors = array_values(array_filter(
++            $result['error']['data']['validation_errors'],
++            static fn (array $error): bool => 'required' === ($error['keyword'] ?? null)
++        ));
++        self::assertCount(1, $requiredErrors);
++        self::assertSame('/', $requiredErrors[0]['pointer']);
++        self::assertSame('Missing required properties: `id`.', $requiredErrors[0]['message']);
++    }
++
+     public function testMcpToolAttribute(): void
+     {
+         if (!class_exists(McpBundle::class)) {

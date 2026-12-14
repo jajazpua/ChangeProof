@@ -1,0 +1,15 @@
+{
+  "algorithm": "SHA-256",
+  "files": {
+    "LICENSE.api-platform": "0f6a8869658d87f1b04e3c7be4ce9648fe4a16b0c62f954511b564ab52178b59",
+    "README.md": "7cca49dec7cee95337d9fdc725ef133e32da16c2eb81d3f54dc46efc59018f5a",
+    "after.schema.json": "44a7afef9725027704b0036719351b95630185d52f44d863f3cf3fe627ee49de",
+    "assert_junit_test_ran.py": "c5134d6f70ca6ec032a2d977dc16a345005fbdcb779281ab81fcd38d37e3ba4f",
+    "before.schema.json": "4a84e91f653ef8e8d1ccdd0c3df21c3464317a9ad3298e1769a6b1a3dcb53357",
+    "missing_uri_id_negative.patch": "1bdc23445bf19e25cea67ab2d94c76cf4036cbe9b59d73f5265716605dfdabab",
+    "provenance.json": "a8eb51d2ca7b7a91c38220c3cae7cfe21a32238370e38027d05e39aa176a4a33",
+    "recorded_changeproof.json": "99719b9b46a49740635c1e8b3246d373dea8bde7fc4c865f42831a427b096cde",
+    "requirements.txt": "44ff0dc2f1e40311b8239e83146749ab9d9cee2a650e699f5464755d552ee20d",
+    "verify.py": "8e601a5bee34e6aac0d1c71bee2e0c741dbb076cc342351802ff3feb8cd7898f"
+  }
+}

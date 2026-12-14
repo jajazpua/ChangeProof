@@ -27,4 +27,6 @@ The `findings.json` companion file is available below. It repeats the reported s
 
 The report is a static layout sample. It does not authenticate input file provenance or imply that all findings are independent breaking changes.
 
-**[Request a free supervised pilot](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/#/pilot)** · **[Request a scoped quote](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml)**
+**[Request the $49 compatibility review](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/quote)** · [See a one-page OpenAPI sample (PDF)](stripe-openapi-sample-report.pdf) · [GitHub quote alternative](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) · [Request a focused free pilot](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/pilot)
+
+The $49 pilot scope covers two versions of one public or sanitized contract and up to three selected operations or tools. Scope, price and delivery terms are confirmed before work starts; the request does not collect payment.

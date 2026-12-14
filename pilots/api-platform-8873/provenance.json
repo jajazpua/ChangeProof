@@ -1,0 +1,87 @@
+{
+  "case": "API Platform #8873",
+  "upstream": {
+    "repository": "api-platform/core",
+    "issue": "https://github.com/api-platform/core/issues/8873",
+    "before_commit": "980ea30602a1a7689bc0eed5493b0ada5e428c82",
+    "after_commit": "87e14ee723dd901cc5ce890e4e4c9d414a78b5b3",
+    "immediate_parent_pair": true,
+    "published_release_pair": false,
+    "fix_url": "https://github.com/api-platform/core/commit/87e14ee723dd901cc5ce890e4e4c9d414a78b5b3"
+  },
+  "source_files": [
+    {
+      "side": "before",
+      "path": "src/Mcp/JsonSchema/ToolInputSchemaFactory.php",
+      "commit": "980ea30602a1a7689bc0eed5493b0ada5e428c82",
+      "git_blob_sha": "10fec897db7864f014d97546b697977604fe2fa5",
+      "url": "https://github.com/api-platform/core/blob/980ea30602a1a7689bc0eed5493b0ada5e428c82/src/Mcp/JsonSchema/ToolInputSchemaFactory.php"
+    },
+    {
+      "side": "before",
+      "path": "src/Metadata/Resource/Factory/UriTemplateResourceMetadataCollectionFactory.php",
+      "commit": "980ea30602a1a7689bc0eed5493b0ada5e428c82",
+      "git_blob_sha": "8f581d3148bf36df0b330aab295280371b38bc10",
+      "url": "https://github.com/api-platform/core/blob/980ea30602a1a7689bc0eed5493b0ada5e428c82/src/Metadata/Resource/Factory/UriTemplateResourceMetadataCollectionFactory.php"
+    },
+    {
+      "side": "after",
+      "path": "src/Mcp/JsonSchema/ToolInputSchemaFactory.php",
+      "commit": "87e14ee723dd901cc5ce890e4e4c9d414a78b5b3",
+      "git_blob_sha": "051751fa019530c25b0e244318e2ca1c3952b681",
+      "url": "https://github.com/api-platform/core/blob/87e14ee723dd901cc5ce890e4e4c9d414a78b5b3/src/Mcp/JsonSchema/ToolInputSchemaFactory.php"
+    },
+    {
+      "side": "after",
+      "path": "src/Metadata/Resource/Factory/UriTemplateResourceMetadataCollectionFactory.php",
+      "commit": "87e14ee723dd901cc5ce890e4e4c9d414a78b5b3",
+      "git_blob_sha": "984e26b5c03b2859130ee83c169d31201ed6f6fe",
+      "url": "https://github.com/api-platform/core/blob/87e14ee723dd901cc5ce890e4e4c9d414a78b5b3/src/Metadata/Resource/Factory/UriTemplateResourceMetadataCollectionFactory.php"
+    }
+  ],
+  "schemas": {
+    "fixture_case": "public_issue_get_book",
+    "base_schema_origin": "Book schema shown in the public issue, supplied to a controlled SchemaFactory collaborator",
+    "output_origin": "Recorded original ToolInputSchemaFactory execution after original metadata normalization",
+    "controlled_collaborators": true,
+    "live_tools_list_capture": false,
+    "production_traffic": false,
+    "schema_sha256": {
+      "before": "4a84e91f653ef8e8d1ccdd0c3df21c3464317a9ad3298e1769a6b1a3dcb53357",
+      "after": "44a7afef9725027704b0036719351b95630185d52f44d863f3cf3fe627ee49de"
+    }
+  },
+  "recorded_source_execution": {
+    "evidence_type": "historical_observation_not_reproduced_by_public_verifier",
+    "recorded_at_utc": "2026-12-14T00:31:02+00:00",
+    "report_date_local": "2026-12-13",
+    "report_timezone": "America/Los_Angeles",
+    "runtime": "PHP-WASM 8.4.28",
+    "original_factories_executed": [
+      "ToolInputSchemaFactory::create",
+      "UriTemplateResourceMetadataCollectionFactory::create"
+    ],
+    "cases_per_revision": 14,
+    "assertions_passed": 256,
+    "assertions_failed": 0,
+    "reproduced_by_public_verifier": false,
+    "full_symfony_mcp_integration": "NOT_RUN"
+  },
+  "prepared_negative_test": {
+    "file": "missing_uri_id_negative.patch",
+    "method": "testToolUriVariableIdIsRequiredWhenCallingTool",
+    "target_commit": "87e14ee723dd901cc5ce890e4e4c9d414a78b5b3",
+    "patch_sha256": "1bdc23445bf19e25cea67ab2d94c76cf4036cbe9b59d73f5265716605dfdabab",
+    "recorded_apply_check": "PASS",
+    "recorded_php_syntax_check": "PASS on PHP-WASM 8.4.28",
+    "status": "NOT_RUN_AS_INTEGRATION_TEST",
+    "provider_call_count_measured": false,
+    "message_format_source": "https://github.com/modelcontextprotocol/php-sdk/blob/v0.9.0/src/Capability/Discovery/SchemaValidator.php",
+    "message_format_git_blob_sha": "5be96bd7546660a554495fde625939fd1c52be86"
+  },
+  "limits": [
+    "No live MCP tools/list capture or tools/call execution.",
+    "Public verification does not rerun PHP or the proprietary ChangeProof engine.",
+    "Recorded findings and hashes do not establish current deployment equivalence, upstream endorsement, or general product accuracy."
+  ]
+}

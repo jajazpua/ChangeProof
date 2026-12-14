@@ -1,0 +1,73 @@
+{
+  "evidence_type": "recorded_archived_engine_results",
+  "recorded_at_utc": "2026-12-14T00:31:02+00:00",
+  "engine": {
+    "version": "deep-verification-v1.2.4",
+    "sha256": "99dd64d3d775781aa89fc99267f91e56392d211e2be3a35b761d436e243bc845",
+    "included_in_public_bundle": false
+  },
+  "private_engine_rerun_by_public_verifier": false,
+  "live_deployment_verified": false,
+  "full_symfony_mcp_integration": "NOT_RUN",
+  "input_schema_sha256": {
+    "before": "4a84e91f653ef8e8d1ccdd0c3df21c3464317a9ad3298e1769a6b1a3dcb53357",
+    "after": "44a7afef9725027704b0036719351b95630185d52f44d863f3cf3fe627ee49de"
+  },
+  "engine_input": "tools/list-shaped documents explicitly assembled from recorded source-unit schema outputs; no HTTP capture",
+  "tool_name": "get_book",
+  "comparisons": [
+    {
+      "case": "forward",
+      "observed": {
+        "status": "REVIEW_REQUIRED",
+        "comparison_complete": true,
+        "structural_findings": [
+          {
+            "code": "REQUIRED_ADDED",
+            "role": "request",
+            "pointer": "/tools/get_book/inputSchema/required/id",
+            "risk": "BREAKING_CANDIDATE",
+            "reason": "New required input can reject existing callers"
+          }
+        ],
+        "limitations": []
+      }
+    },
+    {
+      "case": "reverse",
+      "observed": {
+        "status": "REVIEW_REQUIRED",
+        "comparison_complete": true,
+        "structural_findings": [
+          {
+            "code": "REQUIRED_REMOVED",
+            "role": "request",
+            "pointer": "/tools/get_book/inputSchema/required/id",
+            "risk": "INFO",
+            "reason": "Input required constraint relaxed"
+          }
+        ],
+        "limitations": []
+      }
+    },
+    {
+      "case": "before_unchanged",
+      "observed": {
+        "status": "NO_CHANGE",
+        "comparison_complete": true,
+        "structural_findings": [],
+        "limitations": []
+      }
+    },
+    {
+      "case": "after_unchanged",
+      "observed": {
+        "status": "NO_CHANGE",
+        "comparison_complete": true,
+        "structural_findings": [],
+        "limitations": []
+      }
+    }
+  ],
+  "pointer_semantics": "Semantic finding path; /required/id is not a literal JSON Pointer into the required array."
+}

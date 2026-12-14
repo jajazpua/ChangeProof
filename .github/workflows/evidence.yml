@@ -37,5 +37,7 @@ jobs:
         run: python -B pilots/denkeeper-583/verify.py
       - name: Verify ShenYu synthetic fixtures
         run: python -B pilots/shenyu-7935/verify_fixture.py
+      - name: Verify API Platform required-id public fixture
+        run: python -B pilots/api-platform-8873/verify.py
       - name: Verify pinned public Immich sources
         run: python -B pilots/immich-28325/verify.py

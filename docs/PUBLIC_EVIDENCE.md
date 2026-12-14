@@ -1,6 +1,6 @@
 # Public evidence and technical case studies
 
-[← ChangeProof overview](../README.md) · [Request a supervised pilot](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/#/pilot)
+[← ChangeProof overview](../README.md) · **[Request the $49 compatibility review](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/quote)** · [See a sample report (PDF)](../demo/stripe-openapi-sample-report.pdf)
 
 ChangeProof publishes inspectable MCP/OpenAPI compatibility research. **These are different kinds of evidence, not a list of paying customers, third-party certifications or production deployments.** A source-anchored audit, a synthetic test fixture and a ChangeProof-generated report answer different questions.
 
@@ -10,12 +10,25 @@ Version labels identify each recorded run or experimental build. Older reports a
 
 | Case | Evidence type | Main technical result | Scope |
 | --- | --- | --- | --- |
+| **[API Platform #8873](../pilots/api-platform-8873/README.md)** | Original upstream PHP factories executed with controlled dependencies + recorded archived ChangeProof v1.2.4 result | URI `id` added to `inputSchema.required`; recorded `REQUIRED_ADDED` finding with reverse and unchanged controls | Public verifier independently checks schema facts; it does not rerun the private engine. Full Symfony/MCP integration: **NOT_RUN** |
 | **[UniFi Network API — 10.4.57 → 11.0.97](../ChangeProof_UniFi_68_Validated_Pilot_Report.md)** | Existing ChangeProof engine + semantic review of supplied OpenAPI versions | Required switch-stack `members` → `units` representation change; related LAG and model changes | Static contract findings; client/runtime breakage not verified |
 | **[Immich #28325](../pilots/immich-28325/README.md)** | Recorded ChangeProof staging run + independent source and schema checks | Deprecated `libopus` enum value removed; two request-side impact locations from one change | One PUT operation and 48 referenced schemas; runtime and downstream clients not tested |
 | **[Apache ShenYu #7935](../pilots/shenyu-7935/README.md)** | Synthetic MCP `tools/list` fixtures, recorded ChangeProof V1.2.3 results + independent verifier | New required input, expanded output enum and changed annotation analyzed separately | Synthetic regression contribution, not a deployed ShenYu integration |
 | **[Denkeeper #583](../pilots/denkeeper-583/README.md)** | Synthetic MCP snapshots + independent offline verifier | Descriptor/annotation drift, required input and output-only change that a proposed hash omits; 44 scoped local checks recorded | Not a Denkeeper runtime test or a ChangeProof engine execution |
 | **[Microsoft Playwright MCP #1828](https://github.com/jajazpua/ChangeProof/blob/415a46e13ab2c132ecfde931ddb7ecf5f081117b/pilots/playwright-mcp-1828/README.md)** | Manual source-anchored technical review | Defaulted inputs potentially advertised as required, conditional side effects and numeric-validation gaps; 14 source anchors | No live MCP execution; review stored on a separate evidence branch |
 | **[1platformlabs #84](../pilots/1platformlabs-84/REPORT.md)** | Read-only inspection of public contract-drift evidence and deployment workflow | Published documentation contract is stale relative to the newer API artifacts; proposes reviewed spec refresh | Not a full independently executed before/after ChangeProof comparison |
+
+## API Platform — required MCP URI input
+
+[Control case and public verifier](../pilots/api-platform-8873/README.md) · [Upstream fix](https://github.com/api-platform/core/commit/87e14ee723dd901cc5ce890e4e4c9d414a78b5b3) · [Follow-up in issue #8873](https://github.com/api-platform/core/issues/8873#issuecomment-7683750929)
+
+**Question:** Does the fix make the URI identifier `id` required in the tool's advertised input schema?
+
+**Recorded result:** Isolated execution of the original PHP factories at the parent and fixed commits, using controlled dependencies, confirmed that `id` becomes required while its existing property definition is preserved. The archived ChangeProof v1.2.4 build reported `REQUIRED_ADDED`; reverse and unchanged controls also passed.
+
+**Reproduce:** The public package contains the before/after schemas, provenance, a recorded analyzer result and an independent schema verifier. Its checks demonstrate the missing-`id` witness and compatibility direction without executing the proprietary analyzer.
+
+**Boundary:** These schemas came from source-unit execution with controlled inputs, not captured HTTP `tools/list` responses. Full Symfony/MCP integration is **NOT_RUN**. The prepared missing-`id` integration-test patch has applicability and syntax checks only. This case is not an API Platform endorsement or a general accuracy benchmark.
 
 ## Featured: UniFi — a real OpenAPI version comparison
 
@@ -42,11 +55,15 @@ The fixture makes compatibility *direction* explicit:
 
 Recorded results came from the existing ChangeProof V1.2.3 module; an independent script checks the fixture facts and witnesses. The publicly linked PR is a **submitted contribution**, not evidence of a merged upstream change or maintainer endorsement.
 
+**Independent reports:** A ShenYu contributor [reported 38 passing verifier checks](https://github.com/apache/shenyu/issues/7935#issuecomment-6623267476). Separately, the CodeRifts author [reported that the fixture exposed four errors in their checker, corrected in 8.8.2](https://github.com/apache/shenyu/issues/7935#issuecomment-6559753392). These reports concern the fixture and its verifier; they are not live integration tests, reruns of the private ChangeProof engine or customer testimonials.
+
 ## Denkeeper — drift and safety-metadata controls
 
 [Fixture README](../pilots/denkeeper-583/README.md) · [Technical report](../pilots/denkeeper-583/REPORT.md) · [Upstream discussion](https://github.com/Temikus/denkeeper/issues/583)
 
 A public/synthetic fixture checks six controlled changes, including `readOnlyHint: false → true`, an added required input, and an output enum expansion. The recorded independent offline verification passed **44 scoped checks**.
+
+**Independent report:** A [RugSnare maintainer independently ran the fixture verifier and reported 44 passing checks](https://github.com/Temikus/denkeeper/issues/583#issuecomment-7329772108). The project also [credits this scenario in its client-impact tutorial](https://github.com/Paraphern/rugsnare/blob/f4388c449243084dc3479885edef664ae3c3403b/repro/client-impact/README.md). This confirms the reported fixture-verification result; it is not a Denkeeper runtime test, a private-engine rerun or an endorsement.
 
 **Important observation:** the proposed descriptor hash over name, description, input schema and annotations misses changes confined to `outputSchema`. This is a finding about the proposal's field selection, **not proof of a real Denkeeper exploit or runtime defect**. The package was prepared after the issue author welcomed a fixture; this is not a commercial engagement.
 
@@ -92,8 +109,8 @@ This table illustrates contract reasoning; it is **not** a measured production f
 
 ## Request a review
 
-For a focused, **free supervised pilot**, provide two public/sanitized contract revisions and one compatibility question:
+For the **$49 pilot review**, provide two versions of one public or sanitized MCP/OpenAPI contract, select up to three operations or tools, and state the decision the report should support. Scope, price and delivery terms are confirmed before work starts; larger reviews are quoted separately.
 
-**[Request a pilot through the ChangeProof site](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/#/pilot)** · **[Request a scoped paid quote](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml)**
+**[Request the $49 compatibility review](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/quote)** · [See a sample report (PDF)](../demo/stripe-openapi-sample-report.pdf) · [GitHub quote alternative](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) · [Request a focused free pilot](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/pilot)
 
 Paid work requires individual agreement on scope, delivery and price. No public unattended analysis endpoint or automated checkout is currently offered.

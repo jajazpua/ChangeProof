@@ -6,6 +6,9 @@ body:
     attributes:
       value: |
         ## Request a quote — no checkout or payment on GitHub
+        The **$49 pilot scope** covers one before/after comparison of one OpenAPI or
+        MCP contract and **up to three selected operations or tools**, subject to
+        confirmation before work starts. Larger reviews are quoted separately.
         This is a **public issue**. Share only public or sanitized contract information.
         Do not include credentials, private specifications, personal contact information,
         wallet keys, confidential endpoints, customer data, or payment details.
@@ -50,12 +53,29 @@ body:
     attributes:
       label: "Expected scope"
       options:
-        - "One before/after comparison"
+        - "$49 pilot scope — one comparison, up to 3 operations/tools (subject to confirmation)"
         - "Several changes or definitions"
         - "Recurring checks (discovery only; no hosted service promised)"
         - "Unsure — please help scope"
     validations:
       required: true
+  - type: textarea
+    id: selected-operations
+    attributes:
+      label: "Operations or tool names to review"
+      description: "For the $49 pilot scope, select up to three. Use HTTP method + path, operationId, or MCP tool name. If unsure, write 'Please help select the scope'."
+      placeholder: |
+        POST /orders
+        operationId: getOrder
+        MCP tool: get_book
+    validations:
+      required: true
+  - type: input
+    id: desired-delivery
+    attributes:
+      label: "Desired delivery date (optional)"
+      description: "A preference for scoping, not a guaranteed turnaround. The delivery date is agreed before work starts."
+      placeholder: "YYYY-MM-DD, or flexible"
   - type: textarea
     id: report-needs
     attributes:
