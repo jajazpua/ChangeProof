@@ -1,0 +1,16 @@
+diff --git a/src/Mcp/JsonSchema/ToolInputSchemaFactory.php b/src/Mcp/JsonSchema/ToolInputSchemaFactory.php
+index 051751f..e9ab82a 100644
+--- a/src/Mcp/JsonSchema/ToolInputSchemaFactory.php
++++ b/src/Mcp/JsonSchema/ToolInputSchemaFactory.php
+@@ -45,6 +45,11 @@ final class ToolInputSchemaFactory
+         foreach ($tool->getUriVariables() ?? [] as $name => $link) {
+             $name = (string) $name;
+             $schema['properties'][$name] ??= ['type' => 'string'];
++            // URI variables come from the actual call arguments. Opis treats
++            // a property with a default as optional even when listed in required.
++            if (\is_array($schema['properties'][$name])) {
++                unset($schema['properties'][$name]['default']);
++            }
+             $required[$name] = $name;
+         }
+ 
