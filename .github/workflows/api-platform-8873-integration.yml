@@ -1,0 +1,482 @@
+name: ChangeProof API Platform 8873 integration
+run-name: API Platform 8873 - pinned source and submitted regression test
+
+# Preparation date: 2026-12-14. A run is evidence only after all gates succeed.
+# Install this single file in a PUBLIC repository's default branch to dispatch it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-platform-8873-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CHANGEPROOF_SHA: 9c2e37fbebfd215c20f70511f3b751ed2a1a31af
+  API_PLATFORM_SHA: 87e14ee723dd901cc5ce890e4e4c9d414a78b5b3
+  COMPOSER_ROOT_VERSION: 5.0.x-dev
+  COMPOSER_NO_INTERACTION: '1'
+  APP_ENV: test
+  APP_PHPUNIT: 'true'
+
+jobs:
+  integration:
+    # Public repository + standard Linux runner; no paid runner or service.
+    # A private/internal repository skips this job and provides NO test evidence.
+    if: ${{ github.event.repository.visibility == 'public' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Initialize evidence directory
+        run: mkdir -p reports
+
+      - name: Check out the submitted ChangeProof package
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jajazpua/ChangeProof
+          ref: 9c2e37fbebfd215c20f70511f3b751ed2a1a31af
+          path: changeproof
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check out the original fixed API Platform revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: api-platform/core
+          ref: 87e14ee723dd901cc5ce890e4e4c9d414a78b5b3
+          path: api-platform
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify source revisions and pristine inputs
+        id: sources
+        run: |
+          set -euo pipefail
+          test "$(git -C changeproof rev-parse HEAD)" = "$CHANGEPROOF_SHA"
+          test "$(git -C api-platform rev-parse HEAD)" = "$API_PLATFORM_SHA"
+          git -C changeproof diff --exit-code
+          git -C api-platform diff --exit-code
+          test ! -e api-platform/composer.lock
+          {
+            echo "changeproof=$CHANGEPROOF_SHA"
+            echo "api_platform=$API_PLATFORM_SHA"
+            echo "workflow_ref=$GITHUB_WORKFLOW_REF"
+            echo "workflow_sha=$GITHUB_WORKFLOW_SHA"
+            echo 'upstream_composer_lock=absent; dependencies must be resolved'
+          } | tee reports/source-revisions.txt
+          cp api-platform/composer.json reports/composer.original.json
+
+      - name: Set up Python for the original verifier and JUnit guard
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+
+      - name: Verify the submitted package and its mutation tests
+        id: fixture
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check \
+            -r changeproof/pilots/api-platform-8873/requirements.txt \
+            2>&1 | tee reports/python-install.log
+          python -m pip freeze > reports/python-installed.txt
+          python -B changeproof/pilots/api-platform-8873/verify.py \
+            | tee reports/public-verifier.json
+          python -B -m unittest discover -s changeproof/tests \
+            -p 'test_api_platform_8873_verifier.py' -v \
+            2>&1 | tee reports/public-verifier-tests.log
+
+      - name: Set up PHP and Composer
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: '8.3'
+          tools: composer:2.9.8
+          extensions: bcmath, ctype, curl, dom, fileinfo, filter, iconv, intl, mbstring, openssl, pdo, pdo_sqlite, simplexml, sodium, sqlite3, tokenizer, xml, xmlreader, xmlwriter, zip
+          ini-values: memory_limit=-1
+          coverage: none
+
+      - name: Resolve and install the integration dependencies
+        id: dependencies
+        working-directory: api-platform
+        env:
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ github.token }}"}}'
+        run: |
+          set -euo pipefail
+          {
+            php --version
+            composer --version
+            php -m
+          } | tee ../reports/php-environment.txt
+          # Only this disposable checkout's dev constraints are narrowed/extended.
+          # The SDK pin preserves the exact error message expected by the patch.
+          # Nyholm supplies PSR-17; the polyfill supplies array_first() on PHP 8.3.
+          # Root autoload already covers src/ and tests/: no global PMU link needed.
+          composer require --dev --no-update --no-scripts --no-plugins \
+            --no-interaction \
+            'mcp/sdk:0.9.0' \
+            'symfony/mcp-bundle:0.15.0' \
+            'nyholm/psr7:1.8.2' \
+            'opis/json-schema:2.6.3' \
+            'phpunit/phpunit:11.5.53' \
+            'symfony/polyfill-php85:^1.32' \
+            2>&1 | tee ../reports/composer-constraints.log
+          cp composer.json ../reports/composer.effective.json
+          composer validate --no-check-publish --no-check-lock \
+            --no-interaction --no-plugins \
+            2>&1 | tee ../reports/composer-validate.log
+          # No upstream lock exists. This intentionally resolves a new graph.
+          # Do not add --ignore-platform-reqs, --no-dev or security bypass flags.
+          composer update --prefer-dist --no-interaction --no-progress \
+            --no-scripts --no-plugins \
+            2>&1 | tee ../reports/composer-update.log
+          composer check-platform-reqs --format=json \
+            --no-interaction --no-plugins \
+            | tee ../reports/platform-requirements.json
+          composer show --format=json --no-plugins \
+            > ../reports/composer-installed.json
+          cp composer.lock ../reports/composer.lock
+
+      - name: Fail early if MCP, PSR-17 or SQLite is unavailable
+        id: preflight
+        working-directory: api-platform
+        run: |
+          set -euo pipefail
+          php <<'PHP' | tee ../reports/preflight.json
+          <?php
+          declare(strict_types=1);
+          require 'vendor/autoload.php';
+
+          function requireCondition(bool $condition, string $message): void {
+              if (!$condition) {
+                  throw new RuntimeException($message);
+              }
+          }
+
+          requireCondition(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 3, 'Expected PHP 8.3');
+          requireCondition(getenv('APP_ENV') === 'test', 'APP_ENV must be test (SQLite)');
+          requireCondition(in_array('sqlite', PDO::getAvailableDrivers(), true), 'PDO SQLite missing');
+          requireCondition(function_exists('array_first'), 'PHP 8.5 array_first polyfill missing');
+
+          $versions = [];
+          foreach (['mcp/sdk' => '0.9.0', 'symfony/mcp-bundle' => '0.15.0', 'nyholm/psr7' => '1.8.2', 'opis/json-schema' => '2.6.3'] as $package => $expected) {
+              $actual = ltrim((string) Composer\InstalledVersions::getPrettyVersion($package), 'v');
+              requireCondition($actual === $expected, "$package must be $expected; got $actual");
+              $versions[$package] = $actual;
+          }
+          $phpunitVersion = PHPUnit\Runner\Version::id();
+          requireCondition($phpunitVersion === '11.5.53', 'Expected PHPUnit 11.5.53');
+          $versions['phpunit/phpunit'] = $phpunitVersion;
+
+          foreach ([Symfony\AI\McpBundle\McpBundle::class, Mcp\Capability\Discovery\SchemaValidator::class, Mcp\Schema\Extension\Apps\McpApps::class] as $class) {
+              requireCondition(class_exists($class), "Missing class: $class");
+          }
+          $localClasses = [ApiPlatform\Mcp\JsonSchema\ToolInputSchemaFactory::class, ApiPlatform\Test\ApiTestCase::class];
+          foreach ($localClasses as $class) {
+              $file = (new ReflectionClass($class))->getFileName();
+              requireCondition(is_string($file) && str_starts_with((string) realpath($file), realpath('src').DIRECTORY_SEPARATOR), "Not loaded from pinned local src/: $class");
+          }
+          $factories = [
+              'server_request' => get_class(Http\Discovery\Psr17FactoryDiscovery::findServerRequestFactory()),
+              'response' => get_class(Http\Discovery\Psr17FactoryDiscovery::findResponseFactory()),
+              'stream' => get_class(Http\Discovery\Psr17FactoryDiscovery::findStreamFactory()),
+          ];
+          echo json_encode(['passed' => true, 'php' => PHP_VERSION, 'app_env' => getenv('APP_ENV'), 'versions' => $versions, 'psr17_factories' => $factories], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR), PHP_EOL;
+          PHP
+
+      - name: Apply the original submitted regression patch
+        id: patch
+        working-directory: api-platform
+        run: |
+          set -euo pipefail
+          submitted_patch=../changeproof/pilots/api-platform-8873/missing_uri_id_negative.patch
+          git apply --check --whitespace=error "$submitted_patch"
+          git apply --whitespace=error "$submitted_patch"
+          test "$(git diff --name-only -- tests)" = 'tests/Functional/McpTest.php'
+          git diff --exit-code -- src
+          git diff -- tests/Functional/McpTest.php > ../reports/applied-test.patch
+          php -l tests/Functional/McpTest.php | tee ../reports/php-syntax.log
+
+      - name: Run all 18 MCP functional tests through the Symfony kernel
+        id: phpunit
+        working-directory: api-platform
+        run: |
+          set -euo pipefail
+          vendor/bin/phpunit --configuration phpunit.xml.dist --colors=never \
+            --fail-on-skipped --fail-on-incomplete --fail-on-risky --fail-on-warning \
+            --log-junit ../reports/mcp-junit.xml \
+            tests/Functional/McpTest.php \
+            2>&1 | tee ../reports/phpunit.log
+
+      - name: Run the existing unchanged ChangeProof JUnit guard
+        id: junit
+        if: ${{ always() && (steps.phpunit.outcome == 'success' || steps.phpunit.outcome == 'failure') }}
+        run: |
+          set -euo pipefail
+          python -B changeproof/pilots/api-platform-8873/assert_junit_test_ran.py \
+            reports/mcp-junit.xml \
+            2>&1 | tee reports/original-junit-guard.log
+
+      - name: Require the complete MCP class with real assertions and no skips
+        id: suite
+        if: ${{ always() && (steps.phpunit.outcome == 'success' || steps.phpunit.outcome == 'failure') }}
+        run: |
+          set -euo pipefail
+          python - reports/mcp-junit.xml api-platform/tests/Functional/McpTest.php \
+            reports/full-suite-guard.json <<'PY' 2>&1 | tee reports/full-suite-guard.log
+          #!/usr/bin/env python3
+          """Strict JUnit evidence check for the pinned, patched MCP functional class.
+
+          This supplements the unchanged ChangeProof assert_junit_test_ran.py. A passing
+          report is not a substitute for checking the PHPUnit process exit status.
+          No PHP code or integration tests are executed by this script.
+          """
+
+          from collections import Counter
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import sys
+          import tempfile
+          import xml.etree.ElementTree as ET
+
+
+          TEST_CLASS = "ApiPlatform\\Tests\\Functional\\McpTest"
+          EXPECTED_COUNT = 18
+          REQUIRED_METHODS = {
+              "testToolUriVariablesAreInInputSchemaAndPassedToProvider",
+              "testToolUriVariableIdIsRequiredWhenCallingTool",
+          }
+          BAD_ELEMENTS = {"skipped", "failure", "error", "incomplete"}
+
+
+          class GuardError(ValueError):
+              """The source inventory or JUnit evidence is incomplete or inconsistent."""
+
+
+          def source_methods(source: str) -> list[str]:
+              namespace = re.search(r"(?m)^[ \t]*namespace[ \t]+([^;\s]+)[ \t]*;", source)
+              declaration = re.search(r"(?m)^[ \t]*class[ \t]+McpTest\b", source)
+              if namespace is None or namespace.group(1) != TEST_CLASS.rsplit("\\", 1)[0] or declaration is None:
+                  raise GuardError("source is not the pinned MCP functional test class")
+              methods = re.findall(
+                  r"(?m)^[ \t]*public[ \t]+function[ \t]+(test[A-Za-z0-9_]+)[ \t]*\(",
+                  source,
+              )
+              duplicates = sorted(name for name, count in Counter(methods).items() if count != 1)
+              if duplicates:
+                  raise GuardError("duplicate source methods: " + ", ".join(duplicates))
+              if len(methods) != EXPECTED_COUNT:
+                  raise GuardError(f"source must contain exactly {EXPECTED_COUNT} public test methods; found {len(methods)}")
+              missing = REQUIRED_METHODS - set(methods)
+              if missing:
+                  raise GuardError("source omits mandatory methods: " + ", ".join(sorted(missing)))
+              return methods
+
+
+          def decimal_integer(value: str | None, label: str) -> int:
+              if value is None or re.fullmatch(r"[0-9]+", value) is None:
+                  raise GuardError(f"{label} must be an explicit nonnegative decimal integer")
+              try:
+                  return int(value)
+              except ValueError as exc:
+                  raise GuardError(f"{label} is not a usable decimal integer") from exc
+
+
+          def validate_report(junit_path: Path, source_path: Path) -> dict:
+              source_bytes = source_path.read_bytes()
+              methods = source_methods(source_bytes.decode("utf-8"))
+              junit_bytes = junit_path.read_bytes()
+              root = ET.fromstring(junit_bytes)
+              if root.tag not in {"testsuites", "testsuite"}:
+                  raise GuardError("expected an unnamespaced PHPUnit JUnit testsuites/testsuite root")
+
+              for element in root.iter():
+                  if isinstance(element.tag, str) and "}" in element.tag:
+                      raise GuardError("namespaced JUnit elements are not supported by this pinned PHPUnit guard")
+                  if element.tag in BAD_ELEMENTS:
+                      raise GuardError(f"JUnit contains a {element.tag} element")
+                  if element.tag in {"testsuites", "testsuite"}:
+                      for counter in ("errors", "failures", "skipped", "incomplete"):
+                          if counter in element.attrib and decimal_integer(element.get(counter), f"suite {counter}") != 0:
+                              raise GuardError(f"suite {counter} counter is not zero")
+
+              cases = list(root.iter("testcase"))
+              if len(cases) != EXPECTED_COUNT:
+                  raise GuardError(f"JUnit must contain exactly {EXPECTED_COUNT} testcases; found {len(cases)}")
+              names = [case.get("name") for case in cases]
+              duplicates = sorted(str(name) for name, count in Counter(names).items() if count != 1)
+              if duplicates:
+                  raise GuardError("duplicate JUnit testcase names: " + ", ".join(duplicates))
+              expected = set(methods)
+              actual = set(names)
+              if actual != expected:
+                  missing = sorted(expected - actual)
+                  unexpected = sorted(str(name) for name in actual - expected)
+                  raise GuardError(f"JUnit inventory mismatch; missing={missing}; unexpected={unexpected}")
+
+              assertions = {}
+              for case in cases:
+                  name = case.get("name")
+                  if case.get("class") != TEST_CLASS:
+                      raise GuardError(f"{name}: missing or wrong PHP test class")
+                  # PHPUnit 11.5 writes the PHP FQCN in class, but dots in classname.
+                  if "classname" in case.attrib and case.get("classname") != TEST_CLASS.replace("\\", "."):
+                      raise GuardError(f"{name}: wrong dotted JUnit classname")
+                  count = decimal_integer(case.get("assertions"), f"{name}: assertions")
+                  if count == 0:
+                      raise GuardError(f"{name}: assertions must be positive")
+                  assertions[name] = count
+
+              return {
+                  "status": "PASS",
+                  "scope": "full pinned MCP functional class",
+                  "evidence": "JUnit structure and testcase status; PHPUnit exit code must be checked separately",
+                  "test_class": TEST_CLASS,
+                  "test_count": len(cases),
+                  "total_assertions": sum(assertions.values()),
+                  "methods": methods,
+                  "assertions_by_method": {name: assertions[name] for name in methods},
+                  "junit_sha256": hashlib.sha256(junit_bytes).hexdigest(),
+                  "test_source_sha256": hashlib.sha256(source_bytes).hexdigest(),
+              }
+
+
+          def write_summary(path: Path, payload: str) -> None:
+              path.parent.mkdir(parents=True, exist_ok=True)
+              temporary = None
+              try:
+                  with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+                      temporary = Path(handle.name)
+                      handle.write(payload)
+                  os.replace(temporary, path)
+                  temporary = None
+              finally:
+                  if temporary is not None:
+                      temporary.unlink(missing_ok=True)
+
+
+          def main(argv: list[str] | None = None) -> int:
+              argv = sys.argv[1:] if argv is None else argv
+              if len(argv) != 3:
+                  print("Usage: python3 assert_mcp_suite.py junit_path patched_source_php output_json", file=sys.stderr)
+                  return 2
+              junit_path, source_path, output_path = map(Path, argv)
+              try:
+                  if output_path.resolve() in {junit_path.resolve(), source_path.resolve()}:
+                      raise GuardError("output_json must not alias either input file")
+                  # Remove any previous PASS before parsing or validating new evidence.
+                  output_path.unlink(missing_ok=True)
+                  result = validate_report(junit_path, source_path)
+                  payload = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+                  write_summary(output_path, payload)
+              except (GuardError, OSError, UnicodeError, ET.ParseError) as exc:
+                  print(f"FAIL: {exc}", file=sys.stderr)
+                  return 1
+              print(payload, end="")
+              return 0
+
+
+          if __name__ == "__main__":
+              raise SystemExit(main())
+          PY
+
+      - name: Record actual outcomes and preserve the resolved dependency graph
+        if: ${{ always() }}
+        env:
+          SOURCES_OUTCOME: ${{ steps.sources.outcome }}
+          FIXTURE_OUTCOME: ${{ steps.fixture.outcome }}
+          DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
+          PATCH_OUTCOME: ${{ steps.patch.outcome }}
+          PHPUNIT_OUTCOME: ${{ steps.phpunit.outcome }}
+          JUNIT_OUTCOME: ${{ steps.junit.outcome }}
+          SUITE_OUTCOME: ${{ steps.suite.outcome }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from datetime import datetime, timezone
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+
+          reports = Path('reports')
+          reports.mkdir(exist_ok=True)
+          for source, target in [('composer.json', 'composer.effective.json'), ('composer.lock', 'composer.lock')]:
+              candidate = Path('api-platform') / source
+              if candidate.is_file():
+                  shutil.copy2(candidate, reports / target)
+          stages = {name.lower(): os.environ.get(name + '_OUTCOME', '') or 'not_reported'
+                    for name in ('SOURCES', 'FIXTURE', 'DEPENDENCIES', 'PREFLIGHT', 'PATCH', 'PHPUNIT', 'JUNIT', 'SUITE')}
+          all_steps_passed = all(value == 'success' for value in stages.values())
+          attempted = stages['phpunit'] in ('success', 'failure', 'cancelled')
+          suite_report = reports / 'full-suite-guard.json'
+          observed = None
+          evidence_error = None
+          if stages['suite'] == 'success' and suite_report.is_file():
+              try:
+                  observed = json.loads(suite_report.read_text(encoding='utf-8'))
+              except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                  evidence_error = str(exc)
+          lock = reports / 'composer.lock'
+          junit = reports / 'mcp-junit.xml'
+          evidence_complete = (
+              isinstance(observed, dict) and observed.get('status') == 'PASS'
+              and observed.get('test_count') == 18 and lock.is_file()
+              and junit.is_file()
+              and observed.get('junit_sha256') == hashlib.sha256(junit.read_bytes()).hexdigest()
+          )
+          all_passed = all_steps_passed and evidence_complete
+          integration_status = 'PASS' if all_passed else ('FAIL_OR_INCOMPLETE' if attempted else 'NOT_RUN')
+          result = {
+              'case': 'API Platform #8873',
+              'recorded_at_utc': datetime.now(timezone.utc).isoformat(),
+              'changeproof_commit': os.environ['CHANGEPROOF_SHA'],
+              'api_platform_commit': os.environ['API_PLATFORM_SHA'],
+              'workflow_ref': os.environ['GITHUB_WORKFLOW_REF'],
+              'workflow_sha': os.environ['GITHUB_WORKFLOW_SHA'],
+              'run_url': os.environ['GITHUB_SERVER_URL'] + '/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/' + os.environ['GITHUB_RUN_ID'],
+              'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'full_symfony_mcp_integration': integration_status,
+              'expected_mcp_methods': 18,
+              'junit_evidence': observed,
+              'evidence_complete': evidence_complete,
+              'evidence_read_error': evidence_error,
+              'stages': stages,
+              'composer_lock_sha256': hashlib.sha256(lock.read_bytes()).hexdigest() if lock.is_file() else None,
+              'private_changeproof_engine_executed': False,
+              'provider_call_count_measured': False,
+              'scope': 'Entire pinned McpTest class via real in-process Symfony test kernel and HTTP client; not a deployed network endpoint or all API Platform suites.',
+          }
+          (reports / 'integration-result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          lines = ['## API Platform #8873 integration', '', '**Result: ' + integration_status + '**', '',
+                   '| Gate | Outcome |', '| --- | --- |']
+          lines.extend('| ' + name + ' | ' + value + ' |' for name, value in stages.items())
+          lines += ['', 'Expected scope: all 18 methods in the patched MCP functional class.',
+                    'The original offline verifier retains its historical NOT_RUN scope; this report records this separate runtime attempt.',
+                    'A missing/skipped test or failed install is not an integration pass.',
+                    'Check the final job conclusion and download the evidence artifact, including composer.lock.', '']
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('\n'.join(lines))
+          print(json.dumps(result, indent=2))
+          if all_steps_passed and not evidence_complete:
+              raise SystemExit('Required saved evidence is missing, inconsistent or malformed')
+          PY
+
+      - name: Upload test evidence even after a failed attempt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api-platform-8873-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6
+
