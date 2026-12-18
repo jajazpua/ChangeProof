@@ -38,4 +38,4 @@ Tracked text uses LF line endings through [Git attributes](../.gitattributes), p
 
 Historical fixture files and their manifests are preserved. A legitimate future change to a hashed fixture should update its manifest and explain why; never update hashes merely to conceal an unexpected mismatch.
 
-For API Platform #8873, the public verifier independently checks the published schema fixture and recorded result. The isolated PHP-factory execution and private-engine runs are explicitly recorded observations in that case's provenance. They are not rerun by this workflow, and the prepared Symfony/MCP negative test remains unexecuted as a full integration test.
+The original API Platform #8873 fixture records the scope of its initial schema audit. Its `NOT_RUN` field describes that audit. A [later Symfony run](https://github.com/jajazpua/ChangeProof/actions/runs/49457998946) found a mismatch in the missing-`id` case. The [comparison workflow](../pilots/api-platform-8873-comparison/README.md) checks the original failure and the candidate patch in separate working directories with the same dependencies. Check its own job result and JUnit reports for runtime evidence.

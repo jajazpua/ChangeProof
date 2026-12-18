@@ -1,0 +1,29 @@
+{
+  "case": "API Platform #8873",
+  "recorded_at_utc": "2026-12-15T03:49:24.630082+00:00",
+  "changeproof_commit": "9c2e37fbebfd215c20f70511f3b751ed2a1a31af",
+  "api_platform_commit": "87e14ee723dd901cc5ce890e4e4c9d414a78b5b3",
+  "workflow_ref": "jajazpua/ChangeProof/.github/workflows/api-platform-8873-integration.yml@refs/heads/main",
+  "workflow_sha": "40bc1858d667fdade1dda308eb5b78a00be86cb6",
+  "run_url": "https://github.com/jajazpua/ChangeProof/actions/runs/49457998946",
+  "run_attempt": "1",
+  "full_symfony_mcp_integration": "FAIL_OR_INCOMPLETE",
+  "expected_mcp_methods": 18,
+  "junit_evidence": null,
+  "evidence_complete": false,
+  "evidence_read_error": null,
+  "stages": {
+    "sources": "success",
+    "fixture": "success",
+    "dependencies": "success",
+    "preflight": "success",
+    "patch": "success",
+    "phpunit": "failure",
+    "junit": "failure",
+    "suite": "failure"
+  },
+  "composer_lock_sha256": "83e599a519a141dbcbff8ce6ea3bfb7e3931f535d9d84a346452efc1ef15e293",
+  "private_changeproof_engine_executed": false,
+  "provider_call_count_measured": false,
+  "scope": "Entire pinned McpTest class via real in-process Symfony test kernel and HTTP client; not a deployed network endpoint or all API Platform suites."
+}

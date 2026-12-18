@@ -1,0 +1,105 @@
+{
+  "case": "API Platform #8873",
+  "prepared_local_date": "2026-12-17",
+  "timezone": "America/Los_Angeles",
+  "api_platform_sha": "87e14ee723dd901cc5ce890e4e4c9d414a78b5b3",
+  "submitted_package_sha": "9c2e37fbebfd215c20f70511f3b751ed2a1a31af",
+  "fix_source_sha": "41160e92b2a3604b1ce540e7ebf9ac5bbdac4656",
+  "historical_run_url": "https://github.com/jajazpua/ChangeProof/actions/runs/49457998946",
+  "historical_run_id": 49457998946,
+  "historical_workflow_sha": "40bc1858d667fdade1dda308eb5b78a00be86cb6",
+  "historical_artifact_id": 16842310514,
+  "historical_artifact_zip_sha256": "03495b9089f761caf87f84d914c809dfaf3b43c8c4cf7b09b872c5c4eeea9dcc",
+  "php": "8.3.37",
+  "composer": "2.9.8",
+  "historical_tests": 18,
+  "historical_assertions": 167,
+  "hashes": {
+    "upstream_mcp_test": {
+      "sha256": "ad3bb6c8c8d2d90ee4ac349dc5a008068d9eff04c309fe011f0df399950c06e0",
+      "bytes": 37052,
+      "git_blob_sha1": "81956a8575ec5cae88cf979218eb7ec9f68b02a2"
+    },
+    "patched_mcp_test": {
+      "sha256": "38758682e451a503f8618d55f83a5ea8af716106eb2352c879ee5cb6e8140c40",
+      "bytes": 39694,
+      "git_blob_sha1": "e88424cecc61aa84c085182ff188f04e7256af78"
+    },
+    "upstream_factory": {
+      "sha256": "01448c1138aec75c0d8603af830ea98d5d74f662b5f8c9b3801ec28486b0fa7c",
+      "bytes": 1567,
+      "git_blob_sha1": "051751fa019530c25b0e244318e2ca1c3952b681"
+    },
+    "fixed_factory": {
+      "sha256": "22fb452515ff9e7147f569bd90f44cf437b753f97b40dd52650d312f7dda9d8e",
+      "bytes": 1865,
+      "git_blob_sha1": "e9ab82ac8d14775503a1f1d923d4b515ca596cd6"
+    },
+    "original_junit_guard": {
+      "sha256": "c5134d6f70ca6ec032a2d977dc16a345005fbdcb779281ab81fcd38d37e3ba4f",
+      "bytes": 1049,
+      "git_blob_sha1": "f535aa1a8374f9002527e8d541deef54cfab43d3"
+    },
+    "test_patch": {
+      "sha256": "1bdc23445bf19e25cea67ab2d94c76cf4036cbe9b59d73f5265716605dfdabab",
+      "bytes": 2997,
+      "git_blob_sha1": "8830df4bf8f9043c2397b1b7e8fb6e6040baef78"
+    },
+    "fix_patch": {
+      "sha256": "b79f96975e24682e5431da4059ca073733131344c85209ee20c15751f3699d56",
+      "bytes": 825,
+      "git_blob_sha1": "93512af26f02f4e423c8ab9a6029750736ab022d"
+    },
+    "composer_original": {
+      "sha256": "e363cecb5703fff26df0b5090869814fcd84a155f169edc210eda9929d711a97",
+      "bytes": 8628,
+      "git_blob_sha1": "2fc6d6aaf8c74a2b006198d616dc955752cc1831"
+    },
+    "composer_effective": {
+      "sha256": "99edcdcbb80f4e383ab005d7bff12797eca7f4beb935479c7b22a0b270f08975",
+      "bytes": 8726,
+      "git_blob_sha1": "6a4e5a96a3227c41d361693079d35f02d0ef1bcb"
+    },
+    "composer_lock": {
+      "sha256": "83e599a519a141dbcbff8ce6ea3bfb7e3931f535d9d84a346452efc1ef15e293",
+      "bytes": 634409,
+      "git_blob_sha1": "af396033616cf7946c4d174f065515c59e8478e0"
+    },
+    "phpunit_config": {
+      "sha256": "aff56fd9ee0657e63fa623e7ebbeab65423b7b6282e19e716571f417d69643a2",
+      "bytes": 1524,
+      "git_blob_sha1": "aa1d500db5016f6d1808ca35bb8ddb998d926a74"
+    },
+    "historical_junit": {
+      "sha256": "a5609d6f5f2df3024ce4d464b359735b33e242ed4f4c4a4f298ed0e0851df017",
+      "bytes": 5636,
+      "git_blob_sha1": "abacf966fc11f0cc0ffe1a185180c1db576d31f9"
+    },
+    "original_full_suite_guard": {
+      "sha256": "dabacf32b83e5e7daefcaafc057f28fae62eb0b7f681ee069889ffacdc08a58f",
+      "bytes": 6692,
+      "git_blob_sha1": "194461a79cd1ea42ddcd5cf391809d1ed84da24a"
+    }
+  },
+  "fixed_runtime_status_at_preparation": "PASS_LOCAL_PHP_SYMFONY",
+  "sources": {
+    "upstream": "https://github.com/api-platform/core/tree/87e14ee723dd901cc5ce890e4e4c9d414a78b5b3",
+    "submitted_package": "https://github.com/jajazpua/ChangeProof/tree/9c2e37fbebfd215c20f70511f3b751ed2a1a31af/pilots/api-platform-8873",
+    "fix_patch": "https://github.com/jajazpua/ChangeProof/blob/41160e92b2a3604b1ce540e7ebf9ac5bbdac4656/pilots/api-platform-8873/required_uri_variable_default_fix.patch"
+  },
+  "php_setup_policy": {
+    "requested_minor": "8.3",
+    "historical_patch": "8.3.37",
+    "exact_historical_patch_guaranteed": false,
+    "same_actual_binary_and_configuration_required_for_variants": true
+  },
+  "local_validation": {
+    "baseline": "18 tests, 167 assertions, 1 exact expected failure",
+    "fixed": "18 tests, 173 assertions, 0 failures/errors/skips, 15 existing deprecations",
+    "same_dependencies_verified": true,
+    "same_php_runtime_verified": true,
+    "reported_at": "https://github.com/api-platform/core/issues/8873#issuecomment-7725179854"
+  },
+  "hosted_actions_status_at_preparation": "NOT_RUN",
+  "lock_encoding": "base64 of xz-compressed historical composer.lock, restored before verification"
+}

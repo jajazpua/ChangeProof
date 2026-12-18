@@ -10,7 +10,7 @@ Version labels identify each recorded run or experimental build. Older reports a
 
 | Case | Evidence type | Main technical result | Scope |
 | --- | --- | --- | --- |
-| **[API Platform #8873](../pilots/api-platform-8873/README.md)** | Original upstream PHP factories executed with controlled dependencies + recorded archived ChangeProof v1.2.4 result | URI `id` added to `inputSchema.required`; recorded `REQUIRED_ADDED` finding with reverse and unchanged controls | Public verifier independently checks schema facts; it does not rerun the private engine. Full Symfony/MCP integration: **NOT_RUN** |
+| **[API Platform #8873](../pilots/api-platform-8873-comparison/README.md)** | Isolated schema checks and a separate Symfony/MCP regression test | The schema marks `id` as required. A call without it returned `-32603` in the [original run](https://github.com/jajazpua/ChangeProof/actions/runs/49457998946). | The candidate patch passed all 18 tests locally. The [comparison workflow](https://github.com/jajazpua/ChangeProof/actions/workflows/api-platform-8873-compare.yml) tests only the pinned MCP class. |
 | **[UniFi Network API — 10.4.57 → 11.0.97](../ChangeProof_UniFi_68_Validated_Pilot_Report.md)** | Existing ChangeProof engine + semantic review of supplied OpenAPI versions | Required switch-stack `members` → `units` representation change; related LAG and model changes | Static contract findings; client/runtime breakage not verified |
 | **[Immich #28325](../pilots/immich-28325/README.md)** | Recorded ChangeProof staging run + independent source and schema checks | Deprecated `libopus` enum value removed; two request-side impact locations from one change | One PUT operation and 48 referenced schemas; runtime and downstream clients not tested |
 | **[Apache ShenYu #7935](../pilots/shenyu-7935/README.md)** | Synthetic MCP `tools/list` fixtures, recorded ChangeProof V1.2.3 results + independent verifier | New required input, expanded output enum and changed annotation analyzed separately | Synthetic regression contribution, not a deployed ShenYu integration |
@@ -20,7 +20,7 @@ Version labels identify each recorded run or experimental build. Older reports a
 
 ## API Platform — required MCP URI input
 
-[Control case and public verifier](../pilots/api-platform-8873/README.md) · [Upstream fix](https://github.com/api-platform/core/commit/87e14ee723dd901cc5ce890e4e4c9d414a78b5b3) · [Follow-up in issue #8873](https://github.com/api-platform/core/issues/8873#issuecomment-7683750929)
+[Control case and public verifier](../pilots/api-platform-8873/README.md) · [Upstream fix](https://github.com/api-platform/core/commit/87e14ee723dd901cc5ce890e4e4c9d414a78b5b3) · [Follow-up in issue #8873](https://github.com/api-platform/core/issues/8873#issuecomment-7725179854)
 
 **Question:** Does the fix make the URI identifier `id` required in the tool's advertised input schema?
 
@@ -28,7 +28,7 @@ Version labels identify each recorded run or experimental build. Older reports a
 
 **Reproduce:** The public package contains the before/after schemas, provenance, a recorded analyzer result and an independent schema verifier. Its checks demonstrate the missing-`id` witness and compatibility direction without executing the proprietary analyzer.
 
-**Boundary:** These schemas came from source-unit execution with controlled inputs, not captured HTTP `tools/list` responses. Full Symfony/MCP integration is **NOT_RUN**. The prepared missing-`id` integration-test patch has applicability and syntax checks only. This case is not an API Platform endorsement or a general accuracy benchmark.
+The schemas above came from controlled PHP factory runs. The [separate Symfony comparison](../pilots/api-platform-8873-comparison/README.md) uses the upstream `get_item_by_id` test fixture. With the supplied patch, its missing-`id` case returned the expected `-32602` locally. These checks cover a pinned test environment. They do not establish behavior on a deployed API or imply upstream endorsement.
 
 ## Featured: UniFi — a real OpenAPI version comparison
 

@@ -1,0 +1,30 @@
+PHPUnit 11.5.53 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.37
+Configuration: /home/runner/work/ChangeProof/ChangeProof/api-platform/phpunit.xml.dist
+
+D...........F.....                                                18 / 18 (100%)
+
+Time: 00:01.548, Memory: 99.00 MB
+
+There was 1 failure:
+
+1) ApiPlatform\Tests\Functional\McpTest::testToolUriVariableIdIsRequiredWhenCallingTool
+Failed asserting that -32603 is identical to -32602.
+
+/home/runner/work/ChangeProof/ChangeProof/api-platform/tests/Functional/McpTest.php:681
+
+--
+
+1 test triggered 1 PHP warning:
+
+1) /home/runner/work/ChangeProof/ChangeProof/api-platform/tests/Fixtures/TestBundle/ApiResource/McpToolWithUriVariables.php:38
+Undefined array key "id"
+
+Triggered by:
+
+* ApiPlatform\Tests\Functional\McpTest::testToolUriVariableIdIsRequiredWhenCallingTool
+  /home/runner/work/ChangeProof/ChangeProof/api-platform/tests/Functional/McpTest.php:645
+
+FAILURES!
+Tests: 18, Assertions: 167, Failures: 1, Warnings: 1, Deprecations: 15.

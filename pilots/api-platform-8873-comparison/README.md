@@ -1,0 +1,47 @@
+# API Platform #8873 • missing URI identifier
+
+A request for `get_item_by_id` with empty arguments reached the provider without an `id`. The [original Actions run](https://github.com/jajazpua/ChangeProof/actions/runs/49457998946) returned JSON-RPC `-32603` (internal error). The regression test expects `-32602` (invalid parameters) and a root-level validation error that names the missing property.
+
+## Why this happened
+
+The [upstream fixture](https://github.com/api-platform/core/blob/87e14ee723dd901cc5ce890e4e4c9d414a78b5b3/tests/Fixtures/TestBundle/ApiResource/McpToolWithUriVariables.php) initializes the identifier to an empty string. The [schema factory](https://github.com/api-platform/core/blob/87e14ee723dd901cc5ce890e4e4c9d414a78b5b3/src/Mcp/JsonSchema/ToolInputSchemaFactory.php) preserves that default while marking the property as required. With the pinned Opis 2.6.3 setup, validation accepted the omitted argument. The [handler](https://github.com/api-platform/core/blob/87e14ee723dd901cc5ce890e4e4c9d414a78b5b3/src/Mcp/Server/Handler.php) extracts URI variables from the actual arguments, leaving the provider without the key it reads.
+
+The [candidate patch](patches/required_uri_variable_default_fix.patch) removes the generated default for URI variables only. It applies in one disposable checkout. The test for a supplied identifier and the [negative test](../api-platform-8873/missing_uri_id_negative.patch) run unchanged in both copies. The [original schema audit](../api-platform-8873/README.md) records an earlier, separate check of the public `get_book` example.
+
+## Observations
+
+| Run | Tests | Assertions | Failures | Warnings | Deprecations |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Original hosted run](historical/phpunit.log) | 18 | 167 | 1 | 1 | 15 |
+| Local replay with original dependencies | 18 | 167 | 1 | 1 | 15 |
+| [Local replay with candidate patch](https://github.com/api-platform/core/issues/8873#issuecomment-7725179854) | 18 | 173 | 0 | 0 | 15 |
+
+The patched test reached all nine assertions in the missing-`id` case. The original failure stopped it after three. The other 17 tests kept the same assertion counts. The 15 deprecations remain.
+
+These results cover the pinned MCP functional class in the Symfony test kernel. They do not establish behavior for all API Platform suites, released versions or deployed endpoints. The test does not instrument provider call counts or run the private ChangeProof analyzer. The patch is a candidate for review.
+
+## Repeat the comparison
+
+Open [Actions → API Platform 8873 comparison](https://github.com/jajazpua/ChangeProof/actions/workflows/api-platform-8873-compare.yml) and select **Run workflow**. The [workflow](../../.github/workflows/api-platform-8873-compare.yml) also runs when the comparison files change on `main` or `verify/api-platform-8873-compare`. It has read-only repository permissions.
+
+The job restores the exact dependency lock from the original run, installs the packages once, then creates two isolated copies. It checks matching PHP environments, test source, package versions, file hashes and PHPUnit configuration. Only `ToolInputSchemaFactory.php` may change between the two copies. A successful comparison requires the precise baseline failure, 18 passing tests after the patch, and both existing JUnit checks. A setup failure, a different failure or skipped tests fail the comparison.
+
+Use the final Actions job status and its downloadable artifact for the result of each new run. The artifact includes `comparison-result.json`, both JUnit XML files, PHP logs, process exit codes and the restored lock. Artifacts are retained for 14 days.
+
+## Verify the inputs offline
+
+The [provenance record](provenance.json) identifies the upstream revision, the original test, the candidate patch and the historical artifact. The 634,409-byte lock for 222 packages is stored as XZ-compressed base64 text. To inspect the exact lock locally from this directory on Linux, run
+
+```bash
+set -euo pipefail
+base64 --decode historical/composer.lock.xz.b64 | xz --decompress --memlimit-decompress=64MiB > composer.lock
+echo "83e599a519a141dbcbff8ce6ea3bfb7e3931f535d9d84a346452efc1ef15e293  composer.lock" | sha256sum --check -
+```
+
+Run the comparison checker tests from this directory with Python 3.10 or later.
+
+```bash
+python -B -m unittest discover -s scripts -p test_compare_junit.py -v
+```
+
+These tests use the original [JUnit report](historical/mcp-junit.xml) and altered copies to check how the comparison handles misleading evidence. They do not run PHP. The original API Platform [license](LICENSE.api-platform) accompanies the test fixture and patch.
