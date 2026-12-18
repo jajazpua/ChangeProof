@@ -1,0 +1,37 @@
+{
+  "scope": "Synthetic loopback GET /health",
+  "newman": "6.2.3",
+  "collection_sha256": "ac17f07ddd60d95b54bb90cd0dc50809a5cc31f52993a69bf1998b8dd8aec55f",
+  "scenarios": [
+    {
+      "scenario": "healthy",
+      "response": "Valid string",
+      "http": 200,
+      "newman_exit": 0,
+      "assertions": 4,
+      "failed": 0,
+      "schema_error": null,
+      "python_exit": 0
+    },
+    {
+      "scenario": "missing-field",
+      "response": "Missing details.state",
+      "http": 200,
+      "newman_exit": 1,
+      "assertions": 4,
+      "failed": 1,
+      "schema_error": "data.details should have required property 'state'",
+      "python_exit": 1
+    },
+    {
+      "scenario": "wrong-type",
+      "response": "Number in details.state",
+      "http": 200,
+      "newman_exit": 1,
+      "assertions": 4,
+      "failed": 1,
+      "schema_error": "data.details.state should be string",
+      "python_exit": 1
+    }
+  ]
+}

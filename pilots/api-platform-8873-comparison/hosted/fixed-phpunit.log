@@ -1,0 +1,11 @@
+PHPUnit 11.5.53 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.38
+Configuration: /home/runner/work/ChangeProof/ChangeProof/comparison-work/fixed/phpunit.xml.dist
+
+D.................                                                18 / 18 (100%)
+
+Time: 00:01.492, Memory: 99.00 MB
+
+OK, but there were issues!
+Tests: 18, Assertions: 173, Deprecations: 15.

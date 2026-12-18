@@ -39,3 +39,7 @@ Tracked text uses LF line endings through [Git attributes](../.gitattributes), p
 Historical fixture files and their manifests are preserved. A legitimate future change to a hashed fixture should update its manifest and explain why; never update hashes merely to conceal an unexpected mismatch.
 
 The original API Platform #8873 fixture records the scope of its initial schema audit. Its `NOT_RUN` field describes that audit. A [later Symfony run](https://github.com/jajazpua/ChangeProof/actions/runs/49457998946) found a mismatch in the missing-`id` case. The [comparison workflow](../pilots/api-platform-8873-comparison/README.md) checks the original failure and the candidate patch in separate working directories with the same dependencies. Check its own job result and JUnit reports for runtime evidence.
+
+## Public Postman replay
+
+The [separate workflow](../.github/workflows/postman-example.yml) runs the [synthetic Postman example](../demo/postman/README.md) when its files change on the main branch or a pull request, and on manual dispatch. It verifies the collection checksum and the outcome of each request with Newman. The HTML report describes a recorded comparison with the Python runner. The live public job rebuilds only the Newman results.

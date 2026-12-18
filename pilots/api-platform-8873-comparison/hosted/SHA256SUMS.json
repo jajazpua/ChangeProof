@@ -1,0 +1,9 @@
+{
+  "algorithm": "SHA-256",
+  "files": {
+    "baseline-junit.xml": "50474dd3dd5f9d83e7f2afbfef5b9641e6f737fd1a73fb4785b24844fdc7103a",
+    "baseline-phpunit.log": "7ade33237a47daf347645f07baff240e067abb3d82cede138bcf6272fe64c298",
+    "fixed-junit.xml": "af06f74df92864e76b80a57a2cc4b99d2d1e7f7e9a36d2d55df67b1f168067ad",
+    "fixed-phpunit.log": "0ad046e63379ca03283112d3ff336c94a10f4c564824ea9bee7d24deb85c77ec"
+  }
+}

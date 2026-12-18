@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChangeProof · Response schema checks</title>
+<style>
+body{margin:0;background:#edf2f6;color:#132c40;font:16px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:5vh auto;padding:clamp(18px,5vw,52px);background:white;border-top:6px solid #147468}
+small{color:#166760;letter-spacing:.08em;font-weight:700}h1{line-height:1.12;letter-spacing:-.035em}
+div{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+td,th{padding:14px 9px;border-bottom:1px solid #d9e3ea}th{font-size:14px;color:#476179}
+td:first-child,th:first-child{text-align:left}.bad td:last-child{color:#9a4107;font-weight:700}
+.good td:last-child{color:#136456;font-weight:700}footer{border-top:1px solid #d9e3ea;padding-top:12px;
+font:13px/1.65 monospace;overflow-wrap:anywhere;color:#466276}code{background:#eff5f6;padding:2px 4px}
+</style><main><small>CHANGEPROOF &nbsp; / &nbsp; SYNTHETIC API TEST</small>
+<h1>Three HTTP 200 responses.<br>Two schema violations.</h1>
+<p>For <code>GET /health</code>, the response must include <code>details.state</code> as a string.
+Both the Python runner and the exported Postman collection detected the two deliberate defects.</p>
+<div><table><thead><tr><th>Response</th><th>HTTP</th><th>Python exit</th><th>Newman exit</th>
+<th>Failed assertions</th></tr></thead><tbody><tr class="good"><td>Valid string</td><td>200</td><td>0</td><td>0</td><td>0 / 4</td></tr><tr class="bad"><td>Missing details.state</td><td>200</td><td>1</td><td>1</td><td>1 / 4</td></tr><tr class="bad"><td>Number in details.state</td><td>200</td><td>1</td><td>1</td><td>1 / 4</td></tr>
+</tbody></table></div><p>Exit 0 means the response passed. Exit 1 identifies a rejected response.
+The last column counts Newman assertions for HTTP status, media type, JSON parsing and schema.</p>
+<p>Only the schema check failed in each negative case. All requests used a local fixture.
+No customer service or production environment was tested.</p>
+<footer>Newman 6.2.3 · Collection SHA-256<br>ac17f07ddd60d95b54bb90cd0dc50809a5cc31f52993a69bf1998b8dd8aec55f</footer></main></html>

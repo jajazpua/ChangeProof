@@ -1,0 +1,46 @@
+{
+  "info": {
+    "name": "ChangeProof API checks",
+    "description": "Trusted plan. Requests may modify data. Use only an authorized disposable target and disable redirects. Schema checks use the common JSON Schema 2020-12 and Ajv 6 draft-07 subset with JavaScript number precision. The Python response size limit and target restrictions are not enforced here.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8765"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "CP-CI-01",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON media type\", () => { const t=(pm.response.headers.get(\"Content-Type\")||\"\").split(\";\")[0].trim().toLowerCase(); pm.expect(t===\"application/json\" || t.endsWith(\"+json\")).to.eql(true); });",
+              "pm.test(\"valid JSON\", () => { pm.response.json(); });",
+              "pm.test(\"JSON Schema\", () => pm.response.to.have.jsonSchema(JSON.parse(\"{\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"details\\\"],\\\"properties\\\":{\\\"details\\\":{\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"state\\\"],\\\"properties\\\":{\\\"state\\\":{\\\"type\\\":\\\"string\\\"}}}}}\"), {ownProperties: true, strictKeywords: true}));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

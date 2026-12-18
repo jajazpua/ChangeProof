@@ -30,6 +30,14 @@ $49 is the pilot price for this scope, subject to confirmation before work start
 
 **Your deliverable:** a human-readable compatibility assessment with traceable findings, relevant input hashes when available, and practical verification steps. Structured JSON and an HTML report can be included when supported and agreed for the scoped engagement.
 
+## Try a Postman check
+
+A server can return HTTP 200 and still break a client. In this [runnable example](demo/postman/README.md), `GET /health` must return a string at `details.state`. Try a valid response, a missing field and a number where the string belongs. Only the valid response passes all four checks.
+
+**[Postman collection](demo/postman/ChangeProof.postman_collection.json)** · [HTML report](demo/postman/report.html) · [JSON results](demo/postman/report.json) · [Newman runs in GitHub Actions](https://github.com/jajazpua/ChangeProof/actions/workflows/postman-example.yml)
+
+The example runs on your own computer with synthetic data and no API key. The $49 review covers static contract analysis. Ask for a separate scope if you need runtime testing.
+
 ## Preview the deliverable
 
 **[Browse the reports and independent evidence](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/sample-report)** · **[Read the Rapatin case study](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/rapatin)**. In this historical OpenAPI comparison, a polling endpoint gained a required query parameter. The report links the two specifications and distinguishes the documented change from runtime behavior that was not tested.
@@ -48,7 +56,7 @@ We publish the inputs, reasoning and limitations available for each case. These 
 
 | Case | Public evidence |
 | --- | --- |
-| **API Platform #8873** — required MCP URI input | [Pinned-source control case](pilots/api-platform-8873/README.md): isolated execution of the original PHP factories with controlled dependencies confirmed required `id`; the recorded archived ChangeProof v1.2.4 result is `REQUIRED_ADDED`. Includes an independent public schema verifier. Full Symfony/MCP integration: **NOT_RUN**. |
+| **API Platform #8873** — required MCP URI input | The [published schema](pilots/api-platform-8873/README.md) required `id`, yet omitting it returned an internal error. The [Symfony comparison](pilots/api-platform-8873-comparison/README.md) reproduced the failure and [passed all 18 MCP tests with a candidate patch](https://github.com/jajazpua/ChangeProof/actions/runs/50249134960). The result covers one pinned test class. |
 | **UniFi Network API** — version 10.4.57 → 11.0.97 | [OpenAPI compatibility report](ChangeProof_UniFi_68_Validated_Pilot_Report.md) identifying the switch-stack response migration and related model changes. Static analysis; no confirmed production client failure. |
 | **Immich #28325** — deprecated audio-codec value removed | [Scoped OpenAPI case](pilots/immich-28325/README.md): recorded offline ChangeProof staging run and independent schema checks. One enum removal affects two request fields; no live server or client failure is claimed. |
 | **Apache ShenYu** — MCP contract changes | [Synthetic MCP fixture](pilots/shenyu-7935/README.md): a ShenYu contributor [reported 38 passing verifier checks](https://github.com/apache/shenyu/issues/7935#issuecomment-6623267476). Separately, the CodeRifts author [reported that the fixture exposed four errors in their checker, corrected in 8.8.2](https://github.com/apache/shenyu/issues/7935#issuecomment-6559753392). [Upstream PR #8309](https://github.com/apache/shenyu/pull/8309). Neither result is a live integration test or a rerun of the private engine. |

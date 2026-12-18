@@ -1,0 +1,56 @@
+name: Postman example
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'demo/postman/**'
+      - '.github/workflows/postman-example.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'demo/postman/**'
+      - '.github/workflows/postman-example.yml'
+permissions:
+  contents: read
+concurrency:
+  group: postman-example-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    name: Newman / three synthetic responses
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: demo/postman
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install Newman from the lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Compare actual assertions and JUnit with the recorded example
+        run: python -B replay.py
+      - name: Save runnable example and observed results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: changeproof-postman-demo-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            demo/postman/README.md
+            demo/postman/fixture.py
+            demo/postman/replay.py
+            demo/postman/package*.json
+            demo/postman/ChangeProof.postman_collection.json
+            demo/postman/report.*
+            demo/postman/results/
+          if-no-files-found: error
+          retention-days: 14

@@ -10,9 +10,13 @@ The [candidate patch](patches/required_uri_variable_default_fix.patch) removes t
 
 ## Observations
 
+The [hosted comparison](https://github.com/jajazpua/ChangeProof/actions/runs/50249134960) reproduced the original failure and verified the candidate patch on the same PHP 8.3.38 installation and 222 locked packages. The [saved JUnit files and logs](hosted/README.md) preserve the results after the downloadable artifact expires.
+
 | Run | Tests | Assertions | Failures | Warnings | Deprecations |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [Original hosted run](historical/phpunit.log) | 18 | 167 | 1 | 1 | 15 |
+| [Hosted baseline](hosted/baseline-phpunit.log) | 18 | 167 | 1 | 1 | 15 |
+| [Hosted with candidate patch](hosted/fixed-phpunit.log) | 18 | 173 | 0 | 0 | 15 |
 | Local replay with original dependencies | 18 | 167 | 1 | 1 | 15 |
 | [Local replay with candidate patch](https://github.com/api-platform/core/issues/8873#issuecomment-7725179854) | 18 | 173 | 0 | 0 | 15 |
 
