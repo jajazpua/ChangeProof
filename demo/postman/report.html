@@ -10,14 +10,24 @@ td,th{padding:14px 9px;border-bottom:1px solid #d9e3ea}th{font-size:14px;color:#
 td:first-child,th:first-child{text-align:left}.bad td:last-child{color:#9a4107;font-weight:700}
 .good td:last-child{color:#136456;font-weight:700}footer{border-top:1px solid #d9e3ea;padding-top:12px;
 font:13px/1.65 monospace;overflow-wrap:anywhere;color:#466276}code{background:#eff5f6;padding:2px 4px}
+@media(max-width:720px){
+main{margin:0 auto}h1{font-size:clamp(24px,6.8vw,31px)}
+table,tbody,tr,td{display:block;white-space:normal}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+tr{margin:10px 0;padding:10px 14px;border:1px solid #d9e3ea;border-radius:9px}
+td{padding:2px 0;border:none;font-size:15px}
+td:first-child{font-weight:700;padding-bottom:6px}
+td:not(:first-child){display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+td:not(:first-child)::before{content:attr(data-label);font-weight:400;color:#476179}
+.good td:first-child{color:#136456}.bad td:first-child{color:#9a4107}}
 </style><main><small>CHANGEPROOF &nbsp; / &nbsp; SYNTHETIC API TEST</small>
 <h1>Three HTTP 200 responses.<br>Two schema violations.</h1>
 <p>For <code>GET /health</code>, the response must include <code>details.state</code> as a string.
 Both the Python runner and the exported Postman collection detected the two deliberate defects.</p>
 <div><table><thead><tr><th>Response</th><th>HTTP</th><th>Python exit</th><th>Newman exit</th>
-<th>Failed assertions</th></tr></thead><tbody><tr class="good"><td>Valid string</td><td>200</td><td>0</td><td>0</td><td>0 / 4</td></tr><tr class="bad"><td>Missing details.state</td><td>200</td><td>1</td><td>1</td><td>1 / 4</td></tr><tr class="bad"><td>Number in details.state</td><td>200</td><td>1</td><td>1</td><td>1 / 4</td></tr>
+<th>Failed assertions</th></tr></thead><tbody><tr class="good"><td data-label="Response">Valid string</td><td data-label="HTTP">200</td><td data-label="Python exit">0</td><td data-label="Newman exit">0</td><td data-label="Failed assertions">0 / 4</td></tr><tr class="bad"><td data-label="Response">Missing details.state</td><td data-label="HTTP">200</td><td data-label="Python exit">1</td><td data-label="Newman exit">1</td><td data-label="Failed assertions">1 / 4</td></tr><tr class="bad"><td data-label="Response">Number in details.state</td><td data-label="HTTP">200</td><td data-label="Python exit">1</td><td data-label="Newman exit">1</td><td data-label="Failed assertions">1 / 4</td></tr>
 </tbody></table></div><p>Exit 0 means the response passed. Exit 1 identifies a rejected response.
-The last column counts Newman assertions for HTTP status, media type, JSON parsing and schema.</p>
+Newman checks HTTP status, media type, JSON parsing and schema.</p>
 <p>Only the schema check failed in each negative case. All requests used a local fixture.
 No customer service or production environment was tested.</p>
 <footer>Newman 6.2.3 · Collection SHA-256<br>ac17f07ddd60d95b54bb90cd0dc50809a5cc31f52993a69bf1998b8dd8aec55f</footer></main></html>
