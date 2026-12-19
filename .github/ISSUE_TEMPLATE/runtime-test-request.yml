@@ -1,0 +1,42 @@
+name: "ChangeProof — Postman / Newman regression testing"
+description: "Request a scoped quote for supervised HTTP API testing."
+title: "[Runtime Quote] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a public issue. Share only public or sanitized information.
+        No credentials, confidential URLs, personal information or payment details.
+        This service is separate from the $49 static contract review.
+        Scope, price and delivery are agreed before paid work starts.
+  - type: textarea
+    id: operations
+    attributes:
+      label: "Selected HTTP operations and expected behavior"
+      description: "List up to three methods and paths for initial scoping, using sanitized examples."
+    validations:
+      required: true
+  - type: textarea
+    id: cases
+    attributes:
+      label: "Positive and negative regression cases"
+      description: "Describe expected status, fields, types and other agreed assertions."
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: "Proposed test environment"
+      options:
+        - "Local mock or synthetic fixture"
+        - "Authorized staging environment (details arranged separately)"
+        - "Need help defining the environment"
+    validations:
+      required: true
+  - type: checkboxes
+    id: agreement
+    attributes:
+      label: "Acknowledgement"
+      options:
+        - label: "I will share only public or sanitized information here and understand that this is a quote request, not an order."
+          required: true

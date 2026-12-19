@@ -36,7 +36,7 @@ A server can return HTTP 200 and still break a client. In this [runnable example
 
 **[Postman collection](demo/postman/ChangeProof.postman_collection.json)** · [HTML report](demo/postman/report.html) · [JSON results](demo/postman/report.json) · [Newman runs in GitHub Actions](https://github.com/jajazpua/ChangeProof/actions/workflows/postman-example.yml)
 
-The example runs on your own computer with synthetic data and no API key. The $49 review covers static contract analysis. Ask for a separate scope if you need runtime testing.
+The example runs on your own computer with synthetic data and no API key. The $49 review covers static contract analysis. For runtime testing, see the [separate Postman/Newman service](docs/API_REGRESSION_TESTING.md) and [request a scoped quote](https://github.com/jajazpua/ChangeProof/issues/new?template=runtime-test-request.yml).
 
 ## Preview the deliverable
 
