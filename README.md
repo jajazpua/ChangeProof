@@ -40,6 +40,13 @@ We confirm scope and timing before work starts. Larger reviews are quoted separa
 
 **Your deliverable:** a human-readable compatibility assessment with traceable findings, relevant input hashes when available, and practical verification steps. Structured JSON and an HTML report can be included when supported and agreed for the scoped engagement.
 
+## Run a regression example locally
+
+Each example uses synthetic data and Node.js built-ins. No credentials or network requests are needed.
+
+- [Test a status change from both sides of an API](docs/ORDER-STATUS-REGRESSION.md)
+- [Debug a missing MCP tool with a two-tool catalog](docs/MCP-CATALOG-CONTROL.md)
+
 ## Try a Postman check
 
 A server can return HTTP 200 and still break a client. In this [runnable example](demo/postman/README.md), `GET /health` must return a string at `details.state`. Try a valid response, a missing field and a number where the string belongs. Only the valid response passes all four checks.
