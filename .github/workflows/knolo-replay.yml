@@ -16,12 +16,13 @@ permissions:
 
 jobs:
   replay:
-    name: MCP replay / Node ${{ matrix.node }}
-    runs-on: ubuntu-latest
+    name: MCP replay / ${{ matrix.os }} / Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
         node: ['20.20.2', '22.14.0', '24.24.0']
     defaults:
       run:
@@ -37,25 +38,11 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Rebuild image, replay calls and check all evidence
         run: npm test
+      - name: Test the portable CI guard
+        run: node --test ci-checks.test.mjs
       - name: Confirm the reader rejects the breaking sample and accepts the repair
-        shell: bash
-        run: |
-          status=0
-          node demo.mjs --gate candidate || status=$?
-          test "$status" -eq 1
-          node demo.mjs --gate repair
+        run: node ci-checks.mjs gates
       - name: Show reproducible CLI receipt output
         run: npm run verify
       - name: Publish the checked report in the job summary
-        run: |
-          node --input-type=module <<'JS' >> "$GITHUB_STEP_SUMMARY"
-          import { readFileSync } from 'node:fs'
-          const { matrix, demo, comparison, receipts } = JSON.parse(readFileSync('evidence/results.json'))
-          console.log('### ChangeProof • Knolo MCP ' + comparison.versions.join(' vs '))
-          console.log('| Check | Observed |\n| --- | --- |')
-          console.log('| Parcel client | ' + demo.map(d => d.consumer).join(' → ') + ' |')
-          console.log('| Finite cases | ' + matrix.passed + ' / ' + matrix.total + ' |')
-          console.log('| Verified receipts | ' + receipts.length + ' |')
-          for (const tool of comparison.tools)
-            console.log('| ' + tool.name + ' | ' + tool.passed.filter(Boolean).length + ' / ' + tool.passed.length + ' samples passed |')
-          JS
+        run: node ci-checks.mjs summary

@@ -3,9 +3,31 @@
 ## Release checks
 
 The GitHub Actions job runs on changes to this directory or its workflow on
-the challenge branch and on pull requests. It installs the lockfile with
-lifecycle scripts disabled, runs the full suite and checks both expected
-exit codes. It needs only read access. No release or credentials are published.
+the challenge branch and on pull requests. The proposed matrix combines
+Ubuntu, Windows and macOS runners with Node 20.20.2, 22.14.0 and
+24.24.0 (nine jobs, fail-fast disabled). Every job installs the same lockfile
+with lifecycle scripts disabled, runs the full suite, tests the portable
+CI guard, checks both expected exit codes and verifies the saved receipts.
+It needs only read access. No release or credentials are published.
+The matrix is a proposed CI change, not a claim that all nine jobs passed.
+
+The gate and job-summary commands use Node directly, without POSIX shell
+syntax or PowerShell-specific code. Locally, after `npm ci`, run:
+
+```sh
+npm test
+node --test ci-checks.test.mjs
+node ci-checks.mjs gates
+npm run verify
+node ci-checks.mjs summary
+```
+
+The summary prints to stdout outside CI, and appends UTF-8 to
+`GITHUB_STEP_SUMMARY` in CI. The guard requires an exact gate exit code
+and its expected final stage marker, so an uncaught startup failure that
+happens to return 1 cannot pass the candidate gate. Git attributes already
+force LF text checkouts and keep the V5 image binary; never regenerate or
+normalize the evidence merely to make a platform pass.
 
 - `node demo.mjs --gate candidate` returns 1 when the sample reader breaks.
 - `node demo.mjs --gate repair` returns 0 when it reads the repaired result.
