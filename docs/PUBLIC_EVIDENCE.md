@@ -10,6 +10,7 @@ Version labels identify each recorded run or experimental build. Older reports a
 
 | Case | Evidence type | Main technical result | Scope |
 | --- | --- | --- | --- |
+| **[MCP output compatibility](../demo/mcp-output-compatibility/README.md)** | Synthetic regression inspired by Go SDK #1188 · Private GitHub Actions run | All 44 outcomes matched expectations. One nullable array declaration invalidated the older tool list. | [Interactive report](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/mcp-output-compatibility) · Static checks only. No live SDK or server tests. |
 | **[Postman response example](../demo/postman/README.md)** | Synthetic HTTP responses and an exported Postman collection | Newman accepted a string and rejected a missing field and an incorrect type at `details.state`. All three responses returned HTTP 200. | The public replay checks the collection on localhost. [Recorded results](../demo/postman/report.json) include the separate Python run. |
 | **[API Platform #8873](../pilots/api-platform-8873-comparison/README.md)** | Isolated schema checks and a separate Symfony/MCP regression test | The schema marks `id` as required. A call without it returned `-32603` in the [original run](https://github.com/jajazpua/ChangeProof/actions/runs/49457998946). | The candidate patch [passed all 18 tests on GitHub](https://github.com/jajazpua/ChangeProof/actions/runs/50249134960). The [comparison workflow](https://github.com/jajazpua/ChangeProof/actions/workflows/api-platform-8873-compare.yml) tests only the pinned MCP class. |
 | **[UniFi Network API — 10.4.57 → 11.0.97](../ChangeProof_UniFi_68_Validated_Pilot_Report.md)** | Existing ChangeProof engine + semantic review of supplied OpenAPI versions | Required switch-stack `members` → `units` representation change; related LAG and model changes | Static contract findings; client/runtime breakage not verified |
@@ -18,6 +19,14 @@ Version labels identify each recorded run or experimental build. Older reports a
 | **[Denkeeper #583](../pilots/denkeeper-583/README.md)** | Synthetic MCP snapshots + independent offline verifier | Descriptor/annotation drift, required input and output-only change that a proposed hash omits; 44 scoped local checks recorded | Not a Denkeeper runtime test or a ChangeProof engine execution |
 | **[Microsoft Playwright MCP #1828](https://github.com/jajazpua/ChangeProof/blob/415a46e13ab2c132ecfde931ddb7ecf5f081117b/pilots/playwright-mcp-1828/README.md)** | Manual source-anchored technical review | Defaulted inputs potentially advertised as required, conditional side effects and numeric-validation gaps; 14 source anchors | No live MCP execution; review stored on a separate evidence branch |
 | **[1platformlabs #84](../pilots/1platformlabs-84/REPORT.md)** | Read-only inspection of public contract-drift evidence and deployment workflow | Published documentation contract is stale relative to the newer API artifacts; proposes reviewed spec refresh | Not a full independently executed before/after ChangeProof comparison |
+
+## MCP output compatibility across two protocol versions
+
+[All 44 decisions](../demo/mcp-output-compatibility/README.md) · [Interactive report](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/mcp-output-compatibility) · [Go SDK #1188 discussion](https://github.com/modelcontextprotocol/go-sdk/issues/1188#issuecomment-7946568787)
+
+A tool that returns a list can affect discovery of every other tool. We tested 22 synthetic cases against each of two MCP versions. Four cases worked under both versions, eight only under 2026-07-28, and ten under neither. Wrapping the array in an object passed both versions. Existing consumers of a raw array would need to handle that change.
+
+The private ChangeProof run recorded 16 acceptances and 28 expected rejections. The report shows the result for each version and the reason for each rejection. It does not measure the failure rate of deployed tools.
 
 ## API Platform — required MCP URI input
 

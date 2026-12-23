@@ -56,6 +56,7 @@ We publish the inputs, reasoning and limitations available for each case. These 
 
 | Case | Public evidence |
 | --- | --- |
+| **[MCP output compatibility](demo/mcp-output-compatibility/README.md)** — can one tool invalidate the entire catalog? | [Compare all 44 checks](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/mcp-output-compatibility). Eight of 22 synthetic scenarios changed outcome between MCP 2025-11-25 and 2026-07-28. All 44 decisions matched expectations in a private GitHub Actions run. |
 | **API Platform #8873** — required MCP URI input | The [published schema](pilots/api-platform-8873/README.md) required `id`, yet omitting it returned an internal error. The [Symfony comparison](pilots/api-platform-8873-comparison/README.md) reproduced the failure and [passed all 18 MCP tests with a candidate patch](https://github.com/jajazpua/ChangeProof/actions/runs/50249134960). The result covers one pinned test class. |
 | **UniFi Network API** — version 10.4.57 → 11.0.97 | [OpenAPI compatibility report](ChangeProof_UniFi_68_Validated_Pilot_Report.md) identifying the switch-stack response migration and related model changes. Static analysis; no confirmed production client failure. |
 | **Immich #28325** — deprecated audio-codec value removed | [Scoped OpenAPI case](pilots/immich-28325/README.md): recorded offline ChangeProof staging run and independent schema checks. One enum removal affects two request fields; no live server or client failure is claimed. |

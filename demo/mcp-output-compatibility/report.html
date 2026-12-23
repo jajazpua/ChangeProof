@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Compare 22 synthetic MCP tool scenarios across two protocol versions. Inspect all 44 outcomes, including eight version-sensitive cases, and plan a compatible release.">
+<link rel="canonical" href="https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/mcp-output-compatibility">
+<title>ChangeProof | MCP output compatibility · 44 regression checks</title>
+<style>
+:root{--ink:#102f43;--quiet:#465f70;--muted:#597181;--line:#d8e2e7;--green:#006a59;--mint:#81f1d0;--amber:#944815;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:18px}
+body{overflow-wrap:break-word;margin:0;background:#f5f7f8;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--green);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}a:focus-visible,input:focus-visible+label{outline:3px solid #1a90cc;outline-offset:4px}
+.wrap{max-width:1180px;margin:auto;padding:0 36px 25px}
+header,nav,.brand,.navlink,.metrics,.note,.cta,footer,.link,.tag,.match svg,.legend,.rowhead{display:flex;align-items:center}
+header,footer,.rowhead,.cta{justify-content:space-between}
+header{height:86px;gap:20px}
+.brand{gap:10px;color:var(--ink);font-size:24px;font-weight:750;letter-spacing:-1px;text-decoration:none}
+nav{gap:28px;font-size:14px;font-weight:600}
+nav a{color:var(--quiet);text-decoration:none}nav a:hover{text-decoration:underline}
+.navlink{gap:8px;border-left:1px solid #bccbd2;padding-left:24px;color:var(--green)}
+section{margin-bottom:24px}h1,h2,h3,p,dl,dd{margin:0}
+.hero{background:#0c2c41;border-radius:20px;padding:46px 48px;color:white;position:relative;overflow:hidden;isolation:isolate}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 96% 4%,#15545d 0%,transparent 60%)}
+.hero:after{content:"";position:absolute;z-index:-1;width:420px;height:420px;right:-170px;top:-259px;transform:rotate(33deg);background:repeating-linear-gradient(90deg,transparent 0 13px,#68eccc21 13px 14px)}
+.eyebrow,.eyeline,.subhead,.folio{font:600 12px/1.4 var(--mono);letter-spacing:1.35px;text-transform:uppercase}
+.eyebrow{color:var(--green)}
+.eyeline{color:var(--mint);display:flex;align-items:center;gap:10px}
+.eyeline:before{content:"";width:25px;height:2px;background:currentColor}
+.hero-grid{display:grid;grid-template-columns:1fr 264px;gap:36px;align-items:center;margin-top:22px}
+h1{font-size:clamp(40px,5.1vw,64px);letter-spacing:-.052em;line-height:1.01;font-weight:650}
+.lead{margin-top:20px;max-width:620px;color:#d8e6ec;font-size:18px;line-height:1.5}
+.score{border-left:1px solid #ffffff42;padding:6px 0 6px 36px}
+.big{letter-spacing:-.07em;font-size:76px;font-weight:650;line-height:1.1;white-space:nowrap}
+.big span{font-size:.68em;color:#bcd5dc;font-weight:400;letter-spacing:-.055em}
+.tag{color:var(--mint);font-size:14px;gap:7px;font-weight:600;line-height:1.45}
+.tag svg{flex-shrink:0}
+.score p{color:#dbebed;margin-top:11px;font-size:14px}
+.metrics{margin-top:30px;padding-top:19px;border-top:1px solid #ffffff38;justify-content:space-between;flex-wrap:wrap;gap:10px 22px;color:#c2d8df;font-size:13px;line-height:1.4}
+.metrics b{color:white;font-weight:600}
+.sheet{background:white;border:1px solid var(--line);border-radius:18px;padding:36px 42px}
+h2{font-size:31px;line-height:1.15;margin:8px 0 12px;letter-spacing:-.036em}
+.intro{font-size:16px;max-width:810px;color:var(--quiet)}
+.rowhead{align-items:end;gap:1em}
+.legend{gap:16px;font-size:13px;color:var(--quiet);flex-shrink:0}
+.legend b{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+.chart{margin:28px 0 14px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:110px 1fr 192px;align-items:center;gap:22px}
+.bar strong{font:600 16px var(--mono);letter-spacing:-.4px}
+.cells{display:grid;grid-template-columns:repeat(22,1fr);gap:4px}
+.cells i{height:32px;border-radius:3px}
+.pass{background:#048370}.fail{background:repeating-linear-gradient(-50deg,#f8d8b5 0 5px,#ddad7c 5px 6.4px)}
+.count{font-size:14px;color:var(--quiet);white-space:nowrap;text-align:right}
+.count b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}.count span{margin:0 4px}
+figcaption,.footnote{font-size:13px;line-height:1.5;color:var(--quiet)}
+figure{margin:0}
+.split{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;border-top:1px solid var(--line);margin-top:26px;padding-top:27px}
+h3{font-size:19px;line-height:1.3;letter-spacing:-.02em;margin-bottom:8px}
+.split p,.action p,.evidence p,.cta p{color:var(--quiet);font-size:16px}
+code{font:.92em/1.5 var(--mono);color:#133953;background:#edf3f6;border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+.risk{border-left:3px solid #098671;padding-left:20px}
+.filters{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:23px 0 17px}
+.filters input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.filters label{padding:8px 14px;border:1px solid var(--line);border-radius:24px;cursor:pointer;font-size:14px;font-weight:600;color:var(--quiet)}
+.filters input:checked+label{background:var(--ink);color:white;border-color:var(--ink)}
+.filters label:hover{border-color:#32796d}
+.matrix:has(#diff:checked) tbody tr:not(.changed),.matrix:has(#on:checked) tbody tr:not(.both),.matrix:has(#off:checked) tbody tr:not(.neither){display:none}
+table{width:100%;border-spacing:0;border-collapse:collapse;font-size:15px;line-height:1.3;table-layout:fixed}
+th,td{padding:13px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{font-size:13px;font-weight:650;color:#2c4657;background:#edf3f5;padding-block:12px;position:sticky;top:0;z-index:1}
+thead th:first-child{width:5%}thead th:nth-child(2){width:44%}thead th:nth-child(5){width:10%}
+thead th:nth-child(3),thead th:nth-child(4){width:20.5%}
+tbody th{font-weight:600}
+tbody tr:hover{background:#f5fbfa}
+table small{color:var(--quiet);font-weight:400;font-size:14px;display:block;margin-top:4px}
+.out b{font-size:14px;font-weight:650;display:inline-flex;align-items:center;gap:6px}
+.out b:before{content:"";height:7px;width:7px;border-radius:50%;background:currentColor}
+.out small{font-size:12px}
+.accept b,.match{color:var(--green)}.reject b{color:var(--amber)}
+.match{font:600 14px var(--mono);text-align:center;white-space:nowrap}
+.match svg{display:inline;vertical-align:middle;margin-top:-2px}
+.num{font:13px var(--mono);color:var(--muted)}
+thead th:last-child{text-align:center}
+.read{font-size:14px;background:#f4f7f8;border-radius:9px;padding:13px 17px;margin-top:18px;color:var(--quiet)}
+.read b{color:var(--ink)}
+.footnote{margin-top:13px}
+.folio{display:none}
+.action{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:22px}
+.action article{border-top:2px solid #12836f;padding-top:15px}
+.action article b{font:600 13px var(--mono);color:var(--green);display:block;margin-bottom:12px}
+.action h3{font-size:18px}
+.evidence{padding-top:28px;margin-top:32px;border-top:1px solid var(--line)}
+.evidence p+p{margin-top:8px}
+.hashes{background:#f2f6f7;margin:19px 0;padding:14px 18px;border-radius:10px}
+.hashes div{display:flex;gap:16px;align-items:baseline;padding:4px 0}
+.hashes dt{font-size:13px;font-weight:600;width:135px;flex-shrink:0}
+.hashes dd{font:13px/1.4 var(--mono);color:#355266;word-break:break-all}
+.sources{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px}
+.cta{gap:32px;background:#e0f4ef;border:1px solid #b9e3d8;border-radius:16px;padding:32px 42px}
+.cta h2{font-size:25px;margin:0 0 9px}
+.cta p{max-width:630px;color:#274f51}
+.cta .fine{font-size:13px;margin-top:7px}
+.link{background:#006b59;gap:14px;white-space:nowrap;font-size:15px;padding:15px 21px;border-radius:9px;color:white;font-weight:bold;text-decoration:none;justify-content:center}
+.link:hover{background:#064f47}
+footer{font-size:13px;gap:12px;padding:0 3px;color:var(--quiet)}
+@supports not selector(:has(*)){.filters{display:none}}
+@media screen and (max-width:925px){
+.wrap{padding-inline:21px}.sheet,.hero,.cta{padding:28px}
+.hero-grid{grid-template-columns:1fr 215px;gap:22px}.score{padding-left:22px}.big{font-size:62px}
+.rowhead{display:block}.legend{margin-top:14px}.lead{font-size:16px}.split{gap:24px}
+.bar{grid-template-columns:104px 1fr 182px;gap:12px}.cells{gap:3px}
+nav{gap:15px}.navlink{padding-left:14px}th,td{padding:11px 6px}.out small{font-size:12px}
+}
+@media screen and (max-width:740px){
+.wrap{padding:0 12px 18px}header{height:67px;padding:0 5px;gap:8px}.brand{font-size:21px;gap:6px}.brand svg{width:27px}
+nav a:not(.navlink){display:none}.navlink{border:0;padding:0;font-size:13px}
+section{margin-bottom:14px}.sheet,.hero,.cta{padding:22px 17px;border-radius:14px}.eyebrow,.eyeline{font-size:10px;letter-spacing:.9px}
+.hero-grid,.split,.action{grid-template-columns:1fr;gap:19px}
+.hero-grid{margin-top:16px}h1{font-size:clamp(32px,8.9vw,46px)}.lead{margin-top:13px;font-size:15px}
+.score{border:0;padding:13px 0 0;border-top:1px solid #ffffff38;display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:center}
+.score .big{grid-row:1/3;font-size:48px}.score .tag{font-size:13px}.score p{margin-top:0;font-size:12px}
+.metrics{margin-top:14px;padding-top:12px;font-size:12px;gap:6px 14px}
+h2{font-size:25px}.intro,.split p,.action p,.evidence p,.cta p{font-size:14px}
+.bar{grid-template-columns:1fr auto;gap:6px}.bar strong{font-size:14px}.cells{grid-row:2;grid-column:1/-1}.cells i{height:24px}.chart{gap:16px;margin-top:20px}
+.count,.count b{font-size:12px}.legend{font-size:12px}.split{padding-top:18px;margin-top:18px}.risk{padding-left:13px}
+.filters{margin:17px 0 10px;gap:6px}.filters label{font-size:12px;padding:7px 10px}
+.read{font-size:13px;padding:11px 12px}
+table,tbody{display:block}thead{display:none}
+tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:15px 0;border-bottom:1px solid var(--line);position:relative}
+td,th{border:0;padding:0}
+.num{position:absolute;top:16px;left:0}tbody th{grid-column:1/-1;padding-left:27px}
+tbody th small{font-size:13px;line-height:1.4}
+.match{display:none}.out{padding-left:0}.out:before{display:block;font:600 12px/1.4 var(--mono);color:var(--muted);margin-bottom:2px}
+.out:nth-child(3):before{content:"2025-11-25"}.out:nth-child(4):before{content:"2026-07-28"}
+.out small{font-size:12px;margin-top:2px}.bar strong{white-space:nowrap}.out b{font-size:14px}
+.hashes div{display:block;padding:7px 0}.hashes dd{font-size:12px;margin-top:3px}
+.hashes{padding:9px 12px}.cta,footer{flex-direction:column;align-items:stretch;gap:14px}.cta h2{font-size:22px}footer{gap:5px;padding:6px}
+.action article{padding-top:10px}.action article b{margin-bottom:6px}
+}
+@media screen and (max-width:365px){.bar strong,.count,.count b{font-size:11px}.bar{gap:6px}.hero-grid{gap:14px}.big{font-size:42px}.score{column-gap:12px}.brand{font-size:18px}.navlink{font-size:12px}.cells{gap:2px}}
+@media print{
+@page{size:letter portrait;margin:13mm 13mm 12mm}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:white;font-size:10pt}.wrap{padding:0;max-width:none}header{height:35pt;margin-bottom:12pt}
+nav,.filters,footer{display:none}.brand{font-size:17pt}.brand svg{width:24pt}
+.folio{display:block;font-size:8pt;color:var(--quiet);text-align:right}
+.sheet{padding:0;border:0}section{margin-bottom:14pt}.matrix,.last{break-before:page}
+.hero{padding:22pt 24pt;border-radius:10pt;margin-bottom:23pt}.hero-grid{grid-template-columns:1fr 144pt;gap:18pt;margin-top:14pt}
+h1{font-size:32pt}.score{padding:3pt 0 3pt 16pt}.big{font-size:40pt}.tag,.score p{font-size:9pt}.lead{font-size:11pt;margin-top:12pt}
+.metrics{font-size:8pt;margin-top:15pt;padding-top:11pt}.eyebrow,.eyeline{font-size:8pt}
+h2{font-size:19pt;margin:6pt 0 7pt}h3{font-size:12pt}.intro,.split p,.action p,.evidence p,.cta p{font-size:10pt}
+.legend{font-size:8.5pt}.chart{margin:16pt 0 10pt}.bar{grid-template-columns:72pt 1fr 126pt;gap:8pt}
+.bar strong{font-size:11pt}.count,.count b{font-size:9pt}.cells{gap:2pt}.cells i{height:18pt}
+.split{gap:20pt;margin-top:16pt;padding-top:15pt}figcaption,.footnote{font-size:8.5pt}
+.matrix .intro{font-size:9pt}.read{padding:6pt 8pt;margin:8pt 0;font-size:8.2pt}
+.matrix tbody tr{display:table-row!important;break-inside:avoid}
+table{font-size:8.4pt;line-height:1.1}thead th{font-size:8pt;padding:5pt 3pt;position:static}
+th,td{padding:2.45pt 3pt}table small,.out small{font-size:7.05pt;line-height:1.1;margin-top:1.5pt}
+.out b,.match,.num{font-size:8pt}.out b:before{width:4pt;height:4pt}.match svg{width:8pt;height:8pt}
+.matrix .footnote{margin-top:6pt;font-size:8pt}.action{gap:16pt;margin-top:15pt}.action h3{font-size:11pt}.action article{padding-top:9pt}.action article b{margin-bottom:7pt}
+.evidence{padding-top:16pt;margin-top:19pt}.hashes{margin:12pt 0;padding:8pt 10pt}.hashes dd{font-size:8.5pt}.hashes dt{width:72pt;font-size:8pt}
+.sources{font-size:9pt}.cta{padding:16pt 18pt;gap:16pt;margin-top:22pt}.cta h2{font-size:15pt}.cta .fine{font-size:8pt}.link{font-size:9pt;padding:10pt 12pt}
+}
+</style></head>
+<body><main class="wrap">
+<header><a href="https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/sample-report" class="brand" aria-label="ChangeProof sample reports"><svg aria-hidden="true" viewBox="0 0 38 38" width="33" height="33" fill="none"><path d="M28 7A15 15 0 1 0 33 23" stroke="#13334b" stroke-width="6"/><path d="m12 17 7 7L36 6" stroke="#038773" stroke-width="5"/></svg>ChangeProof</a><nav aria-label="Report sections"><a href="#results">All 44 checks</a><a href="#guidance">Recommendations</a><a href="#evidence">Evidence</a><a class="navlink" href="#review">Request a review</a></nav><span class="folio">MCP / 1188 &nbsp; · &nbsp; 01 / 03</span></header>
+<section class="hero" id="overview">
+<div class="eyeline">Compatibility report &nbsp; / &nbsp; MCP 1188</div>
+<div class="hero-grid"><div><h1>MCP output<br>compatibility</h1>
+<p class="lead">One tool that returns a list can invalidate the entire tool catalog for older clients. We tested how two versions of the Model Context Protocol handle that risk.</p></div>
+<div class="score"><div class="big">44<span> / 44</span></div><div class="tag"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> Matched expectations</div><p>0 failed checks &nbsp;·&nbsp; 0 skipped</p></div></div>
+<div class="metrics"><span><b>GitHub Actions</b> &nbsp; / &nbsp; Successful run</span><span>22 synthetic cases &nbsp;×&nbsp; 2 protocol versions</span><span>Dec 22, 2026 &nbsp;·&nbsp; Pacific time</span></div>
+</section>
+<section class="sheet">
+<div class="rowhead"><div><div class="eyebrow">Release decision</div><h2>Eight cases change with the protocol</h2></div><div class="legend"><span><b class="pass"></b>Accepted</span><span><b class="fail"></b>Rejected</span></div></div>
+<p class="intro">Four cases work under both versions. Eight more work only under the newer version. Both versions reject the remaining ten, including a missing required field and an array with the wrong item type.</p>
+<figure aria-label="Compatibility of 22 scenarios by protocol"><div class="chart"><div class="bar"><strong>2025-11-25</strong><div class="cells" aria-hidden="true"><i class="fail" title="01 · Nullable array · Rejected"></i><i class="fail" title="02 · Explicit null · Rejected"></i><i class="fail" title="03 · Array of strings · Rejected"></i><i class="fail" title="04 · Reversed type order · Rejected"></i><i class="pass" title="05 · Object at the root · Accepted"></i><i class="pass" title="06 · Array inside an object · Accepted"></i><i class="pass" title="07 · Text only · Accepted"></i><i class="fail" title="08 · String at the root · Rejected"></i><i class="fail" title="09 · Alternatives without a root type · Rejected"></i><i class="fail" title="10 · Empty schema · Rejected"></i><i class="pass" title="11 · Nullable field inside an object · Accepted"></i><i class="fail" title="12 · Object type in a list · Rejected"></i><i class="fail" title="13 · Array in place of a schema · Rejected"></i><i class="fail" title="14 · Null in place of a schema · Rejected"></i><i class="fail" title="15 · Boolean schema · Rejected"></i><i class="fail" title="16 · Unknown type name · Rejected"></i><i class="fail" title="17 · Duplicate types · Rejected"></i><i class="fail" title="18 · Array input · Rejected"></i><i class="fail" title="19 · Wrong array item · Rejected"></i><i class="fail" title="20 · Missing required field · Rejected"></i><i class="fail" title="21 · Unexpected array · Rejected"></i><i class="fail" title="22 · Invalid dialect declaration · Rejected"></i></div><div class="count"><b>4</b> accepted <span>·</span> <b>18</b> rejected</div></div><div class="bar"><strong>2026-07-28</strong><div class="cells" aria-hidden="true"><i class="pass" title="01 · Nullable array · Accepted"></i><i class="pass" title="02 · Explicit null · Accepted"></i><i class="pass" title="03 · Array of strings · Accepted"></i><i class="pass" title="04 · Reversed type order · Accepted"></i><i class="pass" title="05 · Object at the root · Accepted"></i><i class="pass" title="06 · Array inside an object · Accepted"></i><i class="pass" title="07 · Text only · Accepted"></i><i class="pass" title="08 · String at the root · Accepted"></i><i class="pass" title="09 · Alternatives without a root type · Accepted"></i><i class="pass" title="10 · Empty schema · Accepted"></i><i class="pass" title="11 · Nullable field inside an object · Accepted"></i><i class="pass" title="12 · Object type in a list · Accepted"></i><i class="fail" title="13 · Array in place of a schema · Rejected"></i><i class="fail" title="14 · Null in place of a schema · Rejected"></i><i class="fail" title="15 · Boolean schema · Rejected"></i><i class="fail" title="16 · Unknown type name · Rejected"></i><i class="fail" title="17 · Duplicate types · Rejected"></i><i class="fail" title="18 · Array input · Rejected"></i><i class="fail" title="19 · Wrong array item · Rejected"></i><i class="fail" title="20 · Missing required field · Rejected"></i><i class="fail" title="21 · Unexpected array · Rejected"></i><i class="fail" title="22 · Invalid dialect declaration · Rejected"></i></div><div class="count"><b>12</b> accepted <span>·</span> <b>10</b> rejected</div></div></div><figcaption>Each block represents one case in the order shown in the <a href="#results">results table</a>. A rejected example counts as a successful check when rejection was expected. All 28 rejections matched the expected behavior.</figcaption></figure>
+<div class="split"><div><h3>What went wrong in case 01</h3><p>The tool <code>list_files</code> declares an array of strings or null. Under MCP 2025-11-25, <code>outputSchema.type</code> must be the string <code>"object"</code>. This declaration violates that rule, so the whole list fails validation even though the first tool, <code>health</code>, is valid.</p></div>
+<div class="risk"><h3>For teams supporting both versions</h3><p>Keep the output inside an object with a <code>result</code> field, as in case 06. Update the schema and the returned value together. If existing clients already read a raw array, plan a migration before changing the response.</p></div></div>
+</section>
+<section class="sheet matrix" id="results">
+<div class="rowhead"><div class="eyebrow">Regression results</div><span class="folio">ChangeProof &nbsp; · &nbsp; 02 / 03</span></div>
+<h2>All 44 checks, side by side</h2>
+<p class="intro">Each row compares one synthetic case across both versions. All decisions matched the expected result, including cases where the contract itself was unchanged.</p>
+<div class="read"><b>Reading a rejection</b> &nbsp;·&nbsp; <b>List</b> checks the entire tool catalog. <b>Schema</b> checks the output definition against JSON Schema 2020-12. <b>Call</b> checks the result structure. <b>Value</b> checks the sample data against the declared schema. N/A means the schema could not be used to check a value.</div>
+<div class="filters" role="radiogroup" aria-label="Select cases by outcome">
+<input type="radio" id="all" name="view" checked><label for="all">All cases · 22</label>
+<input type="radio" id="diff" name="view"><label for="diff">Version-sensitive · 8</label>
+<input type="radio" id="on" name="view"><label for="on">Both accept · 4</label>
+<input type="radio" id="off" name="view"><label for="off">Both reject · 10</label></div>
+<table aria-label="Expected versus observed results for two MCP versions"><thead><tr><th scope="col">ID</th><th scope="col">Test case</th><th scope="col">2025-11-25</th><th scope="col">2026-07-28</th><th scope="col">Matched</th></tr></thead><tbody><tr id="case-1" class="changed"><td class="num">01</td><th scope="row">Nullable array<small>The tool returns a list of file names.</small></th><td class="out reject"><b>Rejected</b><small>List + Call</small></td><td class="out accept"><b>Accepted</b><small>All four valid</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-2" class="changed"><td class="num">02</td><th scope="row">Explicit null<small>The nullable array schema allows a null result.</small></th><td class="out reject"><b>Rejected</b><small>List + Call</small></td><td class="out accept"><b>Accepted</b><small>All four valid</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-3" class="changed"><td class="num">03</td><th scope="row">Array of strings<small>The tool returns an array without a null option.</small></th><td class="out reject"><b>Rejected</b><small>List + Call</small></td><td class="out accept"><b>Accepted</b><small>All four valid</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-4" class="changed"><td class="num">04</td><th scope="row">Reversed type order<small>The array type comes first. The result is an empty list.</small></th><td class="out reject"><b>Rejected</b><small>List + Call</small></td><td class="out accept"><b>Accepted</b><small>All four valid</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-5" class="both"><td class="num">05</td><th scope="row">Object at the root<small>The schema declares an object and the result is {}.</small></th><td class="out accept"><b>Accepted</b><small>All four valid</small></td><td class="out accept"><b>Accepted</b><small>All four valid</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-6" class="both"><td class="num">06</td><th scope="row">Array inside an object<small>An object carries the list in its required result field.</small></th><td class="out accept"><b>Accepted</b><small>All four valid</small></td><td class="out accept"><b>Accepted</b><small>All four valid</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-7" class="both"><td class="num">07</td><th scope="row">Text only<small>The tool omits both the output schema and structured data.</small></th><td class="out accept"><b>Accepted</b><small>List and call valid</small></td><td class="out accept"><b>Accepted</b><small>List and call valid</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-8" class="changed"><td class="num">08</td><th scope="row">String at the root<small>The tool returns a single file name as a string.</small></th><td class="out reject"><b>Rejected</b><small>List + Call</small></td><td class="out accept"><b>Accepted</b><small>All four valid</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-9" class="changed"><td class="num">09</td><th scope="row">Alternatives without a root type<small>An anyOf rule allows an array or null.</small></th><td class="out reject"><b>Rejected</b><small>List + Call</small></td><td class="out accept"><b>Accepted</b><small>All four valid</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-10" class="changed"><td class="num">10</td><th scope="row">Empty schema<small>The schema has no type constraint. The result is an object.</small></th><td class="out reject"><b>Rejected</b><small>List</small></td><td class="out accept"><b>Accepted</b><small>All four valid</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-11" class="both"><td class="num">11</td><th scope="row">Nullable field inside an object<small>The outer object contains a result field set to null.</small></th><td class="out accept"><b>Accepted</b><small>All four valid</small></td><td class="out accept"><b>Accepted</b><small>All four valid</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-12" class="changed"><td class="num">12</td><th scope="row">Object type in a list<small>The type is [&quot;object&quot;] instead of the string &quot;object&quot;.</small></th><td class="out reject"><b>Rejected</b><small>List</small></td><td class="out accept"><b>Accepted</b><small>All four valid</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-13" class="neither"><td class="num">13</td><th scope="row">Array in place of a schema<small>The outputSchema field itself contains an empty array.</small></th><td class="out reject"><b>Rejected</b><small>List + Schema · value N/A</small></td><td class="out reject"><b>Rejected</b><small>List + Schema · value N/A</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-14" class="neither"><td class="num">14</td><th scope="row">Null in place of a schema<small>The outputSchema field is present and set to null.</small></th><td class="out reject"><b>Rejected</b><small>List + Schema · value N/A</small></td><td class="out reject"><b>Rejected</b><small>List + Schema · value N/A</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-15" class="neither"><td class="num">15</td><th scope="row">Boolean schema<small>JSON Schema allows true, but MCP requires an object here.</small></th><td class="out reject"><b>Rejected</b><small>List</small></td><td class="out reject"><b>Rejected</b><small>List</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-16" class="neither"><td class="num">16</td><th scope="row">Unknown type name<small>The schema uses “list” instead of “array”.</small></th><td class="out reject"><b>Rejected</b><small>List + Schema · value N/A</small></td><td class="out reject"><b>Rejected</b><small>Schema · value N/A</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-17" class="neither"><td class="num">17</td><th scope="row">Duplicate types<small>The type list contains “array” twice.</small></th><td class="out reject"><b>Rejected</b><small>List + Schema + Call · value N/A</small></td><td class="out reject"><b>Rejected</b><small>Schema · value N/A</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-18" class="neither"><td class="num">18</td><th scope="row">Array input<small>The input schema declares an array. Both versions require an object.</small></th><td class="out reject"><b>Rejected</b><small>List</small></td><td class="out reject"><b>Rejected</b><small>List</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-19" class="neither"><td class="num">19</td><th scope="row">Wrong array item<small>The array contains a number where a string is required.</small></th><td class="out reject"><b>Rejected</b><small>List + Call + Value</small></td><td class="out reject"><b>Rejected</b><small>Value</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-20" class="neither"><td class="num">20</td><th scope="row">Missing required field<small>The object contains files but lacks the required result field.</small></th><td class="out reject"><b>Rejected</b><small>Value</small></td><td class="out reject"><b>Rejected</b><small>Value</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-21" class="neither"><td class="num">21</td><th scope="row">Unexpected array<small>The tool promises an object and returns a list.</small></th><td class="out reject"><b>Rejected</b><small>Call + Value</small></td><td class="out reject"><b>Rejected</b><small>Value</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr><tr id="case-22" class="neither"><td class="num">22</td><th scope="row">Invalid dialect declaration<small>The $schema field contains a number instead of a URI string.</small></th><td class="out reject"><b>Rejected</b><small>List + Schema · value N/A</small></td><td class="out reject"><b>Rejected</b><small>List + Schema · value N/A</small></td><td class="match"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8l4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span>2/2</span></td></tr></tbody></table>
+<p class="footnote">We checked each sample call independently, including cases where a client might reject the list before calling a tool. Case 07 has no output schema or structured value to validate. The print layout includes all 22 rows.</p>
+</section>
+<section class="sheet last" id="guidance">
+<div class="rowhead"><div class="eyebrow">Recommendations</div><span class="folio">ChangeProof &nbsp; · &nbsp; 03 / 03</span></div>
+<h2>Before you ship a schema change</h2>
+<div class="action"><article><b>Discovery</b><h3>Check the full catalog</h3><p>Validate every tool against each supported protocol version. A single invalid declaration can prevent a strict client from discovering unrelated tools.</p></article>
+<article><b>Output design</b><h3>Choose the response shape</h3><p>For newer clients, a direct array can be valid. If older clients need structured output, test the object wrapper. Text alone loses the structured result.</p></article>
+<article><b>Release checks</b><h3>Verify actual values</h3><p>Test an empty list, null, and a wrong item type. In case 19 the newer protocol accepts the catalog and call structure, yet the data still violates the schema.</p></article></div>
+<div class="evidence" id="evidence"><h3>How we verified the results</h3>
+<p>GitHub Actions run <b>51242634097</b> completed successfully on <time datetime="2026-12-23T03:59:26Z">December 22, 2026 at 7:59 PM PST</time>. The job ran in a private repository. The counts and SHA-256 digests below are from that run. All three digests match the local reports used for this table.</p>
+<p>We used complete, version-specific result objects and identical before-and-after definitions. This isolates protocol compatibility from a change in the contract. The newer examples include the required result and cache metadata.</p>
+<dl class="hashes" aria-label="SHA-256 digests from the successful run"><div><dt>JUnit XML</dt><dd>bc905e25aabf0cc14a7b2476418cf4412ede05b167b6f5f74a8c5fdbd1d495a5</dd></div><div><dt>Results JSON</dt><dd>82c1c52959990a8a69e681015ee8e521b109c99813350472937dbe1287e75abd</dd></div><div><dt>44 decisions</dt><dd>f2b5ee47176561510bcc0bc3f165ab4afa13073e21a0b3be261aefdfeb4677fd</dd></div></dl>
+<p><b>Scope.</b> These results cover synthetic contracts and sample values. We did not connect to production servers, execute tools, or test client SDK behavior. The upstream issue inspired the examples. The results do not establish whether a particular SDK release fixes that issue.</p>
+<div class="sources" style="margin-top:15px">
+<a href="https://github.com/modelcontextprotocol/go-sdk/issues/1188#issuecomment-7946568787">Go SDK issue #1188</a>
+<a href="https://modelcontextprotocol.io/specification/2025-11-25/schema#tool">MCP 2025-11-25</a>
+<a href="https://modelcontextprotocol.io/specification/2026-07-28/schema#tool">MCP 2026-07-28</a></div></div>
+</section>
+<section class="cta" id="review"><div><h2>Will your tools work across versions?</h2><p>Share two public or sanitized contract snapshots and name up to three tools. ChangeProof will identify callers at risk, explain the risks and recommend checks for your release.</p><p class="fine">Pilot review from $49, subject to scope confirmation. A quote request is free. Please exclude credentials and customer data.</p></div>
+<a class="link" href="https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/quote">Request a review</a></section>
+<footer><span><a href="https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/sample-report">All ChangeProof reports</a></span><a href="#overview">Back to overview</a></footer>
+</main></body></html>
