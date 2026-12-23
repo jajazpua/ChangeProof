@@ -1,0 +1,129 @@
+{
+  "before": {
+    "tools": [
+      {
+        "name": "zone",
+        "inputSchema": {
+          "type": "object", "required": ["postalCode"], "additionalProperties": false,
+          "properties": { "postalCode": { "type": "string" } }
+        }
+      },
+      {
+        "name": "quote",
+        "inputSchema": {
+          "type": "object", "required": ["grams"], "additionalProperties": false,
+          "properties": { "grams": { "type": "integer", "minimum": 1 } }
+        }
+      },
+      {
+        "name": "label",
+        "inputSchema": {
+          "type": "object", "required": ["format"], "additionalProperties": false,
+          "properties": { "format": { "type": "string", "enum": ["pdf", "zpl"] } }
+        }
+      },
+      {
+        "name": "track",
+        "inputSchema": {
+          "type": "object", "required": ["code"], "additionalProperties": false,
+          "properties": { "code": { "type": "string" } }
+        }
+      },
+      {
+        "name": "status",
+        "inputSchema": {
+          "type": "object", "required": ["id"], "additionalProperties": false,
+          "properties": { "id": { "type": "string" } }
+        },
+        "outputSchema": {
+          "type": "object", "required": ["eta"], "additionalProperties": false,
+          "properties": { "eta": { "type": "string" } }
+        }
+      }
+    ]
+  },
+  "after": {
+    "tools": [
+      {
+        "name": "quote",
+        "inputSchema": {
+          "type": "object", "required": ["grams", "country"], "additionalProperties": false,
+          "properties": {
+            "grams": { "type": "integer", "minimum": 1 },
+            "country": { "type": "string" }
+          }
+        }
+      },
+      {
+        "name": "label",
+        "inputSchema": {
+          "type": "object", "required": ["format"], "additionalProperties": false,
+          "properties": { "format": { "type": "string", "enum": ["pdf"] } }
+        }
+      },
+      {
+        "name": "track",
+        "inputSchema": {
+          "type": "object", "required": ["code"], "additionalProperties": false,
+          "properties": { "code": { "type": "integer" } }
+        }
+      },
+      {
+        "name": "status",
+        "inputSchema": {
+          "type": "object", "required": ["id"], "additionalProperties": false,
+          "properties": { "id": { "type": "string" } }
+        },
+        "outputSchema": {
+          "type": "object", "required": ["eta"], "additionalProperties": false,
+          "properties": { "eta": { "type": ["string", "null"] } }
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "legacy-zone",
+      "call": { "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": { "name": "zone", "arguments": { "postalCode": "00000" } } }
+    },
+    {
+      "id": "quote-country",
+      "call": { "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+        "params": { "name": "quote", "arguments": { "grams": 250 } } }
+    },
+    {
+      "id": "zpl-label",
+      "call": { "jsonrpc": "2.0", "id": 3, "method": "tools/call",
+        "params": { "name": "label", "arguments": { "format": "zpl" } } }
+    },
+    {
+      "id": "tracking-code",
+      "call": { "jsonrpc": "2.0", "id": 4, "method": "tools/call",
+        "params": { "name": "track", "arguments": { "code": "0012" } } }
+    },
+    {
+      "id": "pending-eta",
+      "call": { "jsonrpc": "2.0", "id": 5, "method": "tools/call",
+        "params": { "name": "status", "arguments": { "id": "parcel-5" } } },
+      "beforeResult": {
+        "content": [{ "type": "text", "text": "{\"eta\":\"pending\"}" }],
+        "structuredContent": { "eta": "pending" }
+      },
+      "afterResult": {
+        "content": [{ "type": "text", "text": "{\"eta\":null}" }],
+        "structuredContent": { "eta": null }
+      }
+    },
+    {
+      "id": "pdf-label",
+      "call": { "jsonrpc": "2.0", "id": 6, "method": "tools/call",
+        "params": { "name": "label", "arguments": { "format": "pdf" } } }
+    },
+    {
+      "id": "svg-label",
+      "call": { "jsonrpc": "2.0", "id": 7, "method": "tools/call",
+        "params": { "name": "label", "arguments": { "format": "svg" } } }
+    }
+  ]
+}
