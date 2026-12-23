@@ -1,0 +1,61 @@
+name: Knolo caller compatibility
+on:
+  push:
+    branches: [main, challenge/knolo-294-v2]
+    paths:
+      - 'pilots/knolo-294/**'
+      - '.github/workflows/knolo-replay.yml'
+  pull_request:
+    paths:
+      - 'pilots/knolo-294/**'
+      - '.github/workflows/knolo-replay.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    name: MCP replay / Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20.20.2', '22.14.0', '24.24.0']
+    defaults:
+      run:
+        working-directory: pilots/knolo-294
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Rebuild image, replay calls and check all evidence
+        run: npm test
+      - name: Confirm the reader rejects the breaking sample and accepts the repair
+        shell: bash
+        run: |
+          status=0
+          node demo.mjs --gate candidate || status=$?
+          test "$status" -eq 1
+          node demo.mjs --gate repair
+      - name: Show reproducible CLI receipt output
+        run: npm run verify
+      - name: Publish the checked report in the job summary
+        run: |
+          node --input-type=module <<'JS' >> "$GITHUB_STEP_SUMMARY"
+          import { readFileSync } from 'node:fs'
+          const { matrix, demo, comparison, receipts } = JSON.parse(readFileSync('evidence/results.json'))
+          console.log('### ChangeProof • Knolo MCP ' + comparison.versions.join(' vs '))
+          console.log('| Check | Observed |\n| --- | --- |')
+          console.log('| Parcel client | ' + demo.map(d => d.consumer).join(' → ') + ' |')
+          console.log('| Finite cases | ' + matrix.passed + ' / ' + matrix.total + ' |')
+          console.log('| Verified receipts | ' + receipts.length + ' |')
+          for (const tool of comparison.tools)
+            console.log('| ' + tool.name + ' | ' + tool.passed.filter(Boolean).length + ' / ' + tool.passed.length + ' samples passed |')
+          JS

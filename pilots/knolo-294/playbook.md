@@ -45,3 +45,11 @@ The old pdf label request still validates. Pair it with the rejected zpl request
 Validate each witness against the old catalog before attributing a failure to the release. Quarantine a request rejected by the baseline. Investigate stale traces, mismatched versions or undocumented server behavior. Do not include that request in the count of newly broken calls.
 
 The svg label request was never allowed by the old schema. Keep it as a negative control alongside pdf and zpl. If the old server actually accepted svg, record a discrepancy between implementation and contract and obtain a documented example before revising the baseline.
+
+## cpknolo • Follow the runtime chain in Knolo
+
+To compare two local Knolo MCP releases, hold the image bytes, policy, principal, query and dependencies fixed. Capture tools/list, including input schemas. In the basic four-tool configuration, inspect the fields clients consume even when no outputSchema is advertised. Save expected fields from a known working version before trying the candidate.
+
+Read the image ID and state root from knolo_status. Use that ID in knolo_search. Give knolo_get the hit's object ID, image ID and state root unchanged. Check the fetched section and ensure knolo_verify reports the same root and byte digest. For a text-only reader, parse the JSON in the text block and compare it with structuredContent at each step. Compare stable fields across releases. Receipt IDs, timing and session metadata can vary.
+
+For long documents, resume at the end byte returned by the server. Never use JavaScript string length as the byte cursor. For example, "café " takes six UTF-8 bytes and five JavaScript code units. Choose a cap that lands inside the next emoji, then concatenate the returned pages and check the original text. A changed tool description alone does not establish caller failure.

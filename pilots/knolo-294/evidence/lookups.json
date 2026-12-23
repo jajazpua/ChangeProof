@@ -1,0 +1,72 @@
+[
+  {
+    "id": "legacy-zone",
+    "key": "cptoolgone",
+    "tool": "zone",
+    "detail": "tool absent from candidate",
+    "query": "removed tool",
+    "objectId": "sha256-fcf3fb4f69f164ec2acbee4827922298f626a50d34c69874920da24db6cbbd1d",
+    "receiptId": "qr_af84c8b57c994df882be8dbb",
+    "bundleSha256": "sha256-1e5a088e1360810e822bdc498413c99351c29172894ad45a71cd996030bc552c"
+  },
+  {
+    "id": "quote-country",
+    "key": "cprequired",
+    "tool": "quote",
+    "detail": "candidate rejected / must have required property 'country'",
+    "query": "new required argument",
+    "objectId": "sha256-0de11ea0bb8ba308fb5efead72989b506175781576252f320b76a338629c7fea",
+    "receiptId": "qr_d5a4bbfa09cc431e91021d1a",
+    "bundleSha256": "sha256-f9d556a7d7c76478130cab8f0213747fae551a546825d77754728493aa8afb83"
+  },
+  {
+    "id": "zpl-label",
+    "key": "cpenum",
+    "tool": "label",
+    "detail": "candidate rejected /format must be equal to one of the allowed values",
+    "query": "narrowed enum",
+    "objectId": "sha256-603bb665d42bd24533d8e06922b3297b7154f7bc0b51d81d11f943b2608a90f0",
+    "receiptId": "qr_2cf7408eaf7a492f82d236b5",
+    "bundleSha256": "sha256-0f6f982b01a0e78453ac1161d4464cbec8e8a0f006d2b61ed7583239a140fc25"
+  },
+  {
+    "id": "tracking-code",
+    "key": "cptype",
+    "tool": "track",
+    "detail": "candidate rejected /code must be integer",
+    "query": "identifier type",
+    "objectId": "sha256-27b815dcf657be3209837d658e517516450899e4b15a5b74dc703ab69daea989",
+    "receiptId": "qr_c25d902ba1484280add696aa",
+    "bundleSha256": "sha256-2a45c257838c44301c0525066e0ea2aa1944302437cf77628df3c2cce86fcbbd"
+  },
+  {
+    "id": "pending-eta",
+    "key": "cpresult",
+    "tool": "status",
+    "detail": "prior consumer rejected /eta must be string",
+    "query": "nullable result",
+    "objectId": "sha256-4300b8d6694c92067b28751809310d9d38bb5a1b1aa301fe8e32d3893759d416",
+    "receiptId": "qr_b95f9bf339864adebd3e91e0",
+    "bundleSha256": "sha256-1b6f9cf089ca44d9466dc4e1ea0a6f8c00b7fb478e8a1fda6815727f898edb64"
+  },
+  {
+    "id": "pdf-label",
+    "key": "cpstable",
+    "tool": "label",
+    "detail": "both accept arguments; no result sampled",
+    "query": "surviving call",
+    "objectId": "sha256-0a24f59754a32d4b29dd46357d9fbd8ff9a017f97ed1aab3196c956a84035297",
+    "receiptId": "qr_5c21aae4fc3c4c83a96dfb34",
+    "bundleSha256": "sha256-c173eda0b45e858dfa47cd657e6ba5967d550075bc92e507b62e517d4a204400"
+  },
+  {
+    "id": "svg-label",
+    "key": "cpinvalid",
+    "tool": "label",
+    "detail": "baseline rejected /format must be equal to one of the allowed values",
+    "query": "invalid baseline",
+    "objectId": "sha256-8543d7e64890edc74bc318203d8be8d6823cca7ef9ee03c23acc315c2c2b20f3",
+    "receiptId": "qr_356f6d17f3f0448f9686f2f4",
+    "bundleSha256": "sha256-678159f8c57cbd73c0f0e0eb897ec8cff383051b828cd2c5610c39e53d4dc57d"
+  }
+]

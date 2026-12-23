@@ -71,16 +71,23 @@ function checkReceipt(dir, bundle, query, objectId) {
   const { receipt } = json(bundle);
   assert.equal(receipt.query, query, 'unexpected receipt query');
   assert.equal(receipt.hitCount, 1);
+  assert.equal(receipt.returned.length, 1);
+  assert.equal(receipt.returned[0].objectId, receipt.queryResult.hits[0].objectId);
   if (objectId) assert.equal(receipt.returned[0].objectId, objectId);
   return { verify, cite };
 }
 
-function checkShipped() {
+function checkShipped(observations) {
   checkImage(shipped);
-  const bundle = join(shipped, 'pending-eta.receipt.json');
-  const proof = checkReceipt(shipped, bundle, queries.cpresult);
-  assert.deepEqual(proof, json(join(shipped, 'output.json')));
-  return proof;
+  const outputs = json(join(shipped, 'proofs.json'));
+  assert.deepEqual(Object.keys(outputs), observations.map(row => row.id));
+  for (const { id, key } of observations) {
+    const bundle = join(shipped, id + '.receipt.json');
+    const proof = checkReceipt(shipped, bundle, queries[key]);
+    assert.deepEqual(proof, outputs[id]);
+  }
+  assert.deepEqual(outputs['pending-eta'], json(join(shipped, 'output.json')));
+  return outputs['pending-eta'];
 }
 
 async function runSession(root, dir, observations, mode) {
@@ -97,12 +104,12 @@ async function runSession(root, dir, observations, mode) {
     assert.ok(!response.isError, JSON.stringify(response.content));
     return response.structuredContent;
   };
-  const found = new Set();
+  const found = new Set(), proofs = {}, rows = [];
   try {
     await client.connect(new StdioClientTransport({
       command: process.execPath, args: [bin('mcp'), '--config', config], cwd: root
     }));
-    for (const { id, key, detail } of observations) {
+    for (const { id, key, tool, detail } of observations) {
       // Search for a playbook example, never send the caller's arguments to MCP.
       const query = queries[key];
       const { hits, receipts } = await call('knolo_search', { query, imageIds: ['files'] });
@@ -122,18 +129,25 @@ async function runSession(root, dir, observations, mode) {
       const bundle = join(root, key + '.receipt.json');
       cli('receipt', 'export', receiptId, '--config', config, '--out', bundle);
       const proof = checkReceipt(dir, bundle, query, objectId);
-      if (key === 'cpresult') {
-        if (mode === 'build') {
-          copyFileSync(bundle, join(dir, 'pending-eta.receipt.json'));
-          save(join(dir, 'output.json'), proof);
-        } else {
-          const saved = json(join(shipped, 'pending-eta.receipt.json'));
-          assert.equal(saved.receipt.returned[0].objectId, objectId);
-        }
+      const name = id + '.receipt.json';
+      if (mode === 'build') {
+        copyFileSync(bundle, join(dir, name));
+        proofs[id] = proof;
+        rows.push({ id, key, tool, detail, query, objectId, receiptId,
+          bundleSha256: proof.cite.bundleSha256 });
+      } else {
+        const saved = json(join(shipped, name));
+        assert.equal(saved.receipt.returned[0].objectId, objectId);
+        assert.equal(saved.receipt.queryResult.resultRoot, hits[0].resultRoot);
       }
     }
     if (mode !== 'guide') {
       assert.equal(found.size, Object.keys(queries).length);
+      if (mode === 'build') {
+        save(join(dir, 'proofs.json'), proofs);
+        save(join(dir, 'output.json'), proofs['pending-eta']);
+        save(join(dir, 'lookups.json'), rows);
+      }
       console.log(found.size + ' distinct sections retrieved, receipts exported, verified and cited.');
     }
   } finally {
@@ -155,13 +169,17 @@ function negativeChecks(root, dir) {
 
 async function main(mode, root) {
   assert.ok(['verify', 'build', 'test', 'guide'].includes(mode));
-  if (mode === 'verify') return console.log(JSON.stringify(checkShipped(), null, 2));
+
   const input = mode === 'guide' && process.argv[3] ? resolve(process.argv[3]) : join(here, 'cases.json');
   const observations = replay(json(input));
+  if (mode !== 'guide') {
+    for (const row of observations) assert.match(row.id, /^[a-z0-9-]+$/);
+  }
+  if (mode === 'verify') return console.log(JSON.stringify(checkShipped(observations), null, 2));
   if (mode === 'guide') return runSession(root, shipped, observations, mode);
   const dir = build(root);
   if (mode === 'test') {
-    checkShipped();
+    checkShipped(observations);
     for (const file of ['files.v5', 'pin.json', 'policy.json']) {
       assert.equal(hash(join(dir, file)), hash(join(shipped, file)), file + ' differs on rebuild');
     }
@@ -171,7 +189,8 @@ async function main(mode, root) {
   negativeChecks(root, dir);
   if (mode === 'build') {
     const dest = mkdtempSync(join(here, 'build', 'run-'));
-    for (const file of ['files.v5', 'pin.json', 'policy.json', 'pending-eta.receipt.json', 'output.json']) {
+    for (const file of ['files.v5', 'pin.json', 'policy.json', 'proofs.json', 'lookups.json',
+      'output.json', ...observations.map(row => row.id + '.receipt.json')]) {
       copyFileSync(join(dir, file), join(dest, file));
     }
     console.log('Fresh evidence in ' + dest);

@@ -1,6 +1,6 @@
 {
   "name": "changeproof-knolo-replay",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -8,11 +8,15 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test replay.test.mjs && node pack.mjs test",
+    "test": "node --test replay.test.mjs && node pack.mjs test && node review.mjs --check",
     "replay": "node replay.mjs",
     "verify": "node pack.mjs verify",
     "build": "node pack.mjs build",
-    "guide": "node pack.mjs guide"
+    "guide": "node pack.mjs guide",
+    "demo": "node demo.mjs",
+    "compare": "node compare.mjs",
+    "matrix": "node matrix.mjs",
+    "report": "node review.mjs"
   },
   "dependencies": {
     "@knolo/box": "0.1.2",
@@ -21,6 +25,9 @@
     "@knolo/mcp": "0.2.4",
     "@knolo/tools": "0.2.2",
     "@modelcontextprotocol/client": "2.6.0",
-    "ajv": "8.20.0"
+    "@modelcontextprotocol/server": "2.6.0",
+    "ajv": "8.20.0",
+    "knolo-mcp-candidate": "npm:@knolo/mcp@0.2.6",
+    "zod": "4.6.7"
   }
 }
