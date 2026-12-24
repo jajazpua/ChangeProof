@@ -3,13 +3,24 @@
 ## Release checks
 
 The GitHub Actions job runs on changes to this directory or its workflow on
-the challenge branch and on pull requests. The proposed matrix combines
+the challenge branch and on pull requests. The matrix combines
 Ubuntu, Windows and macOS runners with Node 20.20.2, 22.14.0 and
 24.24.0 (nine jobs, fail-fast disabled). Every job installs the same lockfile
 with lifecycle scripts disabled, runs the full suite, tests the portable
 CI guard, checks both expected exit codes and verifies the saved receipts.
 It needs only read access. No release or credentials are published.
-The matrix is a proposed CI change, not a claim that all nine jobs passed.
+[The v2 baseline at a8515906](https://github.com/jajazpua/ChangeProof/actions/runs/51434931896/attempts/3)
+passed 9/9 on December 23, 2026. For the exact v3 revision, match the commit in
+[the branch runs](https://github.com/jajazpua/ChangeProof/actions/workflows/knolo-replay.yml?query=branch%3Achallenge%2Fknolo-294-v2)
+to the SHA being reviewed.
+
+All jobs also check [the independent #255 experiment](historical.md), a
+[four-call local export](CUSTOM.md), the exact playbook quotes and the offline
+report. Each Ubuntu job runs Chrome at 390 × 844 and 1440 × 900. The browser
+test exercises all three states, guidance, filters, downloads by link target,
+layout bounds, sample JSON validation and repair. To run it locally use
+`npm run test:browser` with a local Chrome executable named `google-chrome`
+or set `CHROME_BIN` to its path.
 
 The gate and job-summary commands use Node directly, without POSIX shell
 syntax or PowerShell-specific code. Locally, after `npm ci`, run:

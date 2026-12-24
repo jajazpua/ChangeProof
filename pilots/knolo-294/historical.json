@@ -1,0 +1,66 @@
+{
+  "pin": {
+    "sha256": "2b03f08fa793165ec0d4142e6c8315dd157742c2ea6024eacf15dcd52b41d13d",
+    "stateRoot": "sha256-3de944703ac3a0212eb4a5432b4e48f788e3c9e7aa15cc74b4f6a77788ff5e3c"
+  },
+  "before": {
+    "parcel": {
+      "offsets": [
+        0,
+        17,
+        28
+      ],
+      "sourceBytes": 28,
+      "returnedBytes": 22,
+      "exactPages": [
+        false,
+        false
+      ],
+      "exactObject": false
+    },
+    "letter": {
+      "offsets": [
+        0,
+        17,
+        25
+      ],
+      "sourceBytes": 25,
+      "returnedBytes": 25,
+      "exactPages": [
+        true,
+        true
+      ],
+      "exactObject": true
+    }
+  },
+  "after": {
+    "parcel": {
+      "offsets": [
+        0,
+        17,
+        28
+      ],
+      "sourceBytes": 28,
+      "returnedBytes": 28,
+      "exactPages": [
+        true,
+        true
+      ],
+      "exactObject": true
+    },
+    "letter": {
+      "offsets": [
+        0,
+        17,
+        25
+      ],
+      "sourceBytes": 25,
+      "returnedBytes": 25,
+      "exactPages": [
+        true,
+        true
+      ],
+      "exactObject": true
+    }
+  }
+}

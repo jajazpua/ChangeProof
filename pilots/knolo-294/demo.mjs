@@ -8,6 +8,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { McpServer, fromJsonSchema } from '@modelcontextprotocol/server';
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { legacyReader } from './reader.mjs';
 import { replay } from './replay.mjs';
 
 const fixtures = JSON.parse(readFileSync(new URL('./cases.json', import.meta.url), 'utf8'));
@@ -48,10 +49,6 @@ async function observe(stage) {
   } finally {
     await client.close();
   }
-}
-
-function legacyReader(value) {
-  return value.eta.toUpperCase();
 }
 
 export async function runDemo() {

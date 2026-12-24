@@ -44,5 +44,8 @@ jobs:
         run: node ci-checks.mjs gates
       - name: Show reproducible CLI receipt output
         run: npm run verify
+      - name: Check the offline UI at 390 and 1440 pixels
+        if: runner.os == 'Linux'
+        run: npm run test:browser
       - name: Publish the checked report in the job summary
         run: node ci-checks.mjs summary

@@ -1,6 +1,8 @@
-# ChangeProof · Which MCP callers break after an upgrade?
+# ChangeProof Replay v3 · Which MCP callers break after an upgrade?
 
 [Knolo Open-Source Challenge #294](https://github.com/HiveForensics-AI/knolo-core/issues/294) · Lane 3 · [Apache-2.0](LICENSE)
+
+**[Try the browser demo](https://changeproof-replay.russet-spark-1861.chatgpt.site/)** · [Run the historical regression](historical.md) · [Check your own calls](CUSTOM.md)
 
 **One request, three results.** A parcel server changes its pending ETA from
 `"pending"` to `null`. Its own response validator stays green. An older client
@@ -8,9 +10,27 @@ calling `eta.toUpperCase()` throws a TypeError. Restore the legacy label and
 the same client works again.
 
 **Explore without installing anything.** Download the source ZIP, extract it
-and open [report.html](report.html) in a browser. Select **Breaking change**
-and **Repair**, filter the cases and open a row to see its Knolo receipt.
-The page shows recorded runs and is printable. It makes no external requests.
+and open [report.html](report.html) in a browser. Click **Apply repair** to
+run the old client on a repaired reply. Click **See Knolo guidance** for the
+playbook excerpt and its receipt. The browser runs the original JavaScript reader
+over recorded local MCP replies. You can also try a small sanitized JSON reply.
+The offline page makes no network requests on its own.
+
+## What changed in v3
+
+- **Check your own upgrade.** Compare sanitized MCP catalogs and calls locally,
+  save an HTML report and portable receipts, then check them again. Start with
+  [a four-call export example](example-custom.json) and [the walkthrough](CUSTOM.md).
+- **Reproduce a reported failure.** Both representations of a Knolo reply can
+  agree and still omit six bytes. We reproduced [hamedv94’s #255](https://github.com/HiveForensics-AI/knolo-core/pull/255)
+  using two real stdio runs and a separate temporary image.
+  The original tools package returned 22/28 bytes. A temporary copy with the
+  upstream decoder fix returned 28/28. A 25-byte control passed both times.
+  See the [scope and exact versions](historical.md).
+- **Trace a recommendation.** Each case now shows a quote alongside the
+  explanation. The live suite matches the exact retrieved section and line
+  range against the pinned playbook. The [original pin](evidence/pin.json)
+  and seven saved receipts are unchanged.
 
 ## Run locally
 
@@ -20,7 +40,10 @@ API key, network service or customer data.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
+npm run demo
 npm test
+node --test ci-checks.test.mjs
+node ci-checks.mjs gates
 npm run verify
 ```
 
@@ -29,11 +52,13 @@ npm run verify
 | `npm run demo` | Three actual local MCP servers in sequence. One frozen reader produces PENDING → TypeError → PENDING on a synthetic parcel. |
 | `npm run compare` | The same four sampled calls against published Knolo MCP 0.2.4 and 0.2.6. All eight passed in the [recorded run](evidence/results.json). |
 | `npm run matrix` | 267 generated cases checked against independent JavaScript predicates. 67 regressions, 108 surviving calls and 92 already-invalid inputs. |
+| `npm run historical` | Independently replay the UTF-8 page-boundary example using the original decoder and the upstream fix. |
+| `npm run test:browser` | Exercise the report at phone and desktop widths using Chrome. Set CHROME_BIN if needed. |
 | `npm run guide` | Seven replay decisions with source lines and migration advice retrieved via local Knolo MCP. |
 | `npm run build` | Rebuild the image and export fresh evidence into a new folder under `build/`. Submitted files stay intact. |
 
 **Keep synthetic and observed failures separate.** The parcel example is an
-intentional break. No failure was observed in the sampled Knolo calls.
+intentional break. The four-tool comparison passed on both releases. The separate #255 test uses different input and checks exact bytes.
 The comparison fixes the image, policy, inputs, client and dependencies,
 including core 6.2.4 and tools 0.2.2. It checks the published servers over
 stdio, following status → search → get → verify. The four sampled tools do

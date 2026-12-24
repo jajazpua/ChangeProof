@@ -1,0 +1,30 @@
+{
+  "before": {
+    "tools": [{
+      "name": "export",
+      "inputSchema": {
+        "type": "object", "required": ["format"],
+        "properties": { "format": { "type": "string", "enum": ["csv", "tsv", "json"] } }
+      }
+    }]
+  },
+  "after": {
+    "tools": [{
+      "name": "export",
+      "inputSchema": {
+        "type": "object", "required": ["format"],
+        "properties": { "format": { "type": "string", "enum": ["json"] } }
+      }
+    }]
+  },
+  "cases": [
+    { "id": "accounting", "call": { "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+      "params": { "name": "export", "arguments": { "format": "csv" } } } },
+    { "id": "warehouse", "call": { "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+      "params": { "name": "export", "arguments": { "format": "tsv" } } } },
+    { "id": "dashboard", "call": { "jsonrpc": "2.0", "id": 3, "method": "tools/call",
+      "params": { "name": "export", "arguments": { "format": "json" } } } },
+    { "id": "old-error", "call": { "jsonrpc": "2.0", "id": 4, "method": "tools/call",
+      "params": { "name": "export", "arguments": { "format": "xml" } } } }
+  ]
+}

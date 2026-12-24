@@ -1,6 +1,6 @@
 {
   "name": "changeproof-knolo-replay",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -8,7 +8,9 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test replay.test.mjs && node pack.mjs test && node review.mjs --check",
+    "test": "node --test replay.test.mjs && node pack.mjs test && node review.mjs --check && node historical.mjs && node --test custom.test.mjs report.test.mjs",
+    "historical": "node historical.mjs",
+    "test:browser": "node browser-check.mjs",
     "replay": "node replay.mjs",
     "verify": "node pack.mjs verify",
     "build": "node pack.mjs build",

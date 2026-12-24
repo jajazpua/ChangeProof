@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { replay } from './replay.mjs';
+import { finishGuide, guideArgs, receiptName } from './custom.mjs';
+import { checkSection } from './excerpts.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const shipped = join(here, 'evidence');
@@ -90,7 +92,7 @@ function checkShipped(observations) {
   return outputs['pending-eta'];
 }
 
-async function runSession(root, dir, observations, mode) {
+async function runSession(root, dir, observations, mode, guide = {}) {
   const config = join(root, 'mcp.json'), auditDir = join(root, 'audit');
   mkdirSync(auditDir);
   const pin = checkImage(dir);
@@ -117,11 +119,29 @@ async function runSession(root, dir, observations, mode) {
       const { imageId, stateRoot, objectId, receiptId } = hits[0];
       assert.equal(stateRoot, pin.stateRoot);
       assert.equal(receipts[0].receiptId, receiptId);
-      const { content } = await call('knolo_get', { imageId, stateRoot, objectId });
+      const page = await call('knolo_get', { imageId, stateRoot, objectId });
+      assert.equal(page.objectId, objectId);
+      assert.equal(page.stateRoot, stateRoot);
+      const { content } = page;
       assert.ok(content.includes('\n## ' + key + ' '), 'wrong guidance for ' + key);
+      checkSection(key, content);
       console.log(id + ' | ' + detail + ' | guide: ' + query);
       if (mode === 'guide') {
-        console.log(content + '\n');
+        if (guide.action) {
+          // The same diagnosis may occur many times in a user snapshot. Keep
+          // separate receipts and compare saved evidence against a fresh lookup.
+          const exporting = guide.action === '--out';
+          const bundle = join(exporting ? root : guide.folder, receiptName(rows.length));
+          if (exporting) cli('receipt', 'export', receiptId, '--config', config, '--out', bundle);
+          const proof = checkReceipt(dir, bundle, query, objectId);
+          const { receipt } = json(bundle);
+          if (exporting) assert.equal(receipt.receiptId, receiptId);
+          assert.equal(proof.verify.receiptId, receipt.receiptId);
+          assert.equal(receipt.queryResult.resultRoot, hits[0].resultRoot);
+          rows.push({ id, key, tool, detail, query, objectId, content, proof });
+        } else {
+          console.log(content + '\n');
+        }
         continue;
       }
       assert.ok(!found.has(objectId), 'two findings retrieved the same section');
@@ -141,6 +161,7 @@ async function runSession(root, dir, observations, mode) {
         assert.equal(saved.receipt.queryResult.resultRoot, hits[0].resultRoot);
       }
     }
+    if (guide.action) finishGuide(guide, root, pin, rows);
     if (mode !== 'guide') {
       assert.equal(found.size, Object.keys(queries).length);
       if (mode === 'build') {
@@ -170,13 +191,14 @@ function negativeChecks(root, dir) {
 async function main(mode, root) {
   assert.ok(['verify', 'build', 'test', 'guide'].includes(mode));
 
-  const input = mode === 'guide' && process.argv[3] ? resolve(process.argv[3]) : join(here, 'cases.json');
+  const guide = mode === 'guide' && process.argv.length > 3 ? guideArgs(process.argv.slice(3), shipped) : {};
+  const input = guide.input ? resolve(guide.input) : join(here, 'cases.json');
   const observations = replay(json(input));
   if (mode !== 'guide') {
     for (const row of observations) assert.match(row.id, /^[a-z0-9-]+$/);
   }
   if (mode === 'verify') return console.log(JSON.stringify(checkShipped(observations), null, 2));
-  if (mode === 'guide') return runSession(root, shipped, observations, mode);
+  if (mode === 'guide') return runSession(root, shipped, observations, mode, guide);
   const dir = build(root);
   if (mode === 'test') {
     checkShipped(observations);

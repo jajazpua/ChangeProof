@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Render a portable snapshot. Opening the HTML never starts a server or runs a tool.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { excerpt } from './excerpts.mjs';
+import { labCode, labStyle, sandbox, historicalTable } from './lab.mjs';
 import { pathToFileURL } from 'node:url';
 
 const local = path => new URL(path, import.meta.url);
@@ -39,20 +41,20 @@ function demoPanel(demo, call) {
     <div><small>02 &nbsp;Reply</small>${json({ eta: d.eta })}
       <b>${d.providerValid ? 'Schema valid' : 'Invalid'}</b></div>
     <div><small>03 &nbsp;Client</small>${code('eta.toUpperCase()')}
-      <b class="${d.compatible ? '' : 'error'}">${esc(d.consumer)}</b></div>
+      <b class="client-output ${d.compatible ? '' : 'error'}">${esc(d.consumer)}</b></div>
     <p>${({
       before: 'The client reads a string and displays the parcel’s status.',
       candidate: 'The server allows null. The same client still calls a string method.',
       repair: 'Returning the original string lets the same client work again.'
     })[d.stage]}</p></div>`).join('');
   return `<fieldset class="console screen"><legend class="sr">Select a recorded server version</legend>
-    <div class="trace-heading"><strong>Parcel status</strong><span>Local MCP trace</span></div>
+    <div class="trace-heading"><strong>Parcel status</strong><span>Recorded MCP trace</span></div>
     ${picks}${panels}</fieldset>
     <table class="print"><caption>Observed client behavior for ${code(call.name + '(' + JSON.stringify(call.arguments) + ')')}</caption>
       <thead><tr><th>Server</th><th>Input</th><th>Reply</th><th>Own schema</th><th>eta.toUpperCase()</th></tr></thead>
       <tbody>${demo.map(d => `<tr><th>${stages[d.stage]}</th><td>${d.inputValid ? 'Valid' : 'Invalid'}</td>
         <td>${json({ eta: d.eta })}</td><td>${d.providerValid ? 'Valid' : 'Invalid'}</td>
-        <td class="${d.compatible ? 'ok' : 'bad'}">${esc(d.consumer)}</td></tr>`).join('')}</tbody></table>`;
+        <td class="client-output ${d.compatible ? 'ok' : 'bad'}">${esc(d.consumer)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function caseRow(r, index, calls) {
@@ -60,7 +62,8 @@ function caseRow(r, index, calls) {
   const item = calls.get(r.id);
   const badge = status(r.key);
   const bundle = 'evidence/' + encodeURIComponent(r.id) + '.receipt.json';
-  return `<details data-group="${badge === 'bad' ? 'break' : 'control'}">
+  const section = excerpt(r.key);
+  return `<details id="${esc(r.id)}" data-group="${badge === 'bad' ? 'break' : 'control'}">
     <summary><span class="num">${pad(index + 1)}</span><strong>${esc(r.id)}</strong>
       <span class="tool">${esc(r.tool)}</span><span class="tag ${badge}">${title}</span></summary>
     <div class="case-body">
@@ -69,9 +72,15 @@ function caseRow(r, index, calls) {
         <p class="finding">${esc(r.detail)}</p></div>
       <div><h3>Diagnosis</h3><p>${description}</p><p>${action}</p></div>
       <div class="receipt"><h3>Knolo lookup</h3><strong>“${esc(r.query)}”</strong>
-        <a href="${bundle}">Open receipt ↗</a>
+        <a href="${bundle}">Open receipt</a>
         <span>Receipt ID</span>${code(r.receiptId)}<span>Object ID</span>${code(r.objectId)}
         <span>Bundle SHA-256</span>${code(r.bundleSha256)}</div>
+      <div class="source">
+        <h3>Knolo excerpt · <a href="playbook.md">playbook.md</a> · line ${section.line}</h3>
+        <blockquote>${esc(section.quote)}</blockquote>
+        <p><a href="${bundle}" download>Download this receipt</a> and verify it in the pilot directory after installation.</p>
+        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify ${bundle} --pack evidence/files.v5</pre>
+      </div>
     </div></details>`;
 }
 
@@ -137,7 +146,7 @@ npm test
 npm run verify</pre>
     <p class="note">Use Node.js 20+ and npm. Installation requires registry access or a populated cache.</p></div></div>
     <nav class="sources" aria-label="Evidence files">
-    <a href="evidence/results.json">Results</a><a href="cases.json">Fixtures</a>
+    <a href="evidence/results.json" download>Download results</a><a href="cases.json">Fixtures</a>
     <a href="playbook.md">Playbook</a><a href="evidence/files.v5" download>V5 image</a>
     <a href="evidence/pin.json">Image pin</a><a href="evidence/proofs.json">CLI proofs</a><a href="README.md">Runbook</a></nav>`;
 }
@@ -404,61 +413,67 @@ export function renderReport({ demo, matrix, receipts, comparison }) {
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
-<title>ChangeProof · Knolo Replay</title>
-<style>${style}</style></head>
+<title>ChangeProof Replay v3 · Knolo Lab</title>
+<style>${style}
+${labStyle}</style></head>
 <body>
 <header><div class="brand">
   <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
     <rect width="32" height="32" rx="9" fill="#102c30"/>
     <path d="M7 10h9l4 4M7 21h7l11-11" fill="none" stroke="#b7fadd" stroke-width="3.3" stroke-linejoin="round"/>
     <circle cx="24" cy="21" r="2.1" fill="#ffaf86"/>
-  </svg><b>ChangeProof</b><span>Knolo Replay</span></div>
-  <nav aria-label="Report"><a href="#cases">Cases</a><a href="#matrix">Matrix</a>
-    <a href="#versions">Knolo versions</a><a href="#proof">Evidence</a>
+  </svg><b>ChangeProof</b><span>Replay v3</span></div>
+  <nav aria-label="Report"><a href="#cases">Cases</a><a href="#history">Knolo #255</a>
+    <a href="#sandbox">Try JSON</a><a href="#proof">Evidence</a>
     <button id="print" class="js"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M5 7V2h10v5M5 15H2V7h16v8h-3M5 11h10v7H5z"/></svg>Print</button>
   </nav>
 </header>
 <main>
   <section class="hero"><div class="intro">
-    <div class="eyebrow">MCP compatibility &nbsp; / &nbsp; Parcel demo</div>
+    <div class="eyebrow">Knolo Lab &nbsp; / &nbsp; MCP compatibility</div>
     <h1>A valid reply can <em>break a client.</em></h1>
-    <p>The status tool accepts the same request every time. One version returns a null ETA and the old reader throws an error.</p>
-    <p class="screen note">Switch between three recorded runs of a local test server.</p>
+    <p>A parcel server replaces “pending” with null. Its own checks pass. The old client crashes.</p>
+    <div class="actions js"><button class="primary" id="apply">Apply repair</button><button id="advice">See Knolo guidance</button></div>
+    <span class="sr" id="announce" aria-live="polite"></span>
+    <p class="screen note" style="font-size:14px">The client runs in your browser on replies from three recorded local tests.</p>
   </div>${demoPanel(demo, calls.get('pending-eta').call.params)}</section>
   <div class="stats">
     <a href="#cases"><b class="bad">${breaks}</b><span>breaks in ${receipts.length} cases</span></a>
     <a href="#matrix"><b>${esc(matrix.passed)}/${esc(matrix.total)}</b><span>predictions matched</span></a>
     <a href="#proof"><b class="ok">${receipts.length}</b><span>playbook receipts</span></a>
   </div>
-  <section id="cases"><div class="eyebrow">01 &nbsp; / &nbsp; Synthetic fixtures</div>
+  ${historicalTable(read(local("historical.json")))}
+  <section id="cases"><div class="eyebrow">Synthetic fixtures</div>
     <h2>Which callers break?</h2>
     <p>Replay the old calls against both catalogs. Count a regression only when a previously valid call fails or the old reader rejects a new reply.
     <span class="screen">Open a row for the diagnosis and the corresponding Knolo search.</span></p>
     ${casesTable(receipts, calls)}
   </section>
   <div class="analysis">
-    <section id="matrix"><div class="eyebrow">02 &nbsp; / &nbsp; Generated cases</div>
+    <section id="matrix"><div class="eyebrow">Generated cases</div>
       <h2>Check the classifier</h2>
       <p>Separate rules predict the outcome of each combination. A match means the classifier got the expected answer, even for a break.</p>
       ${matrixTable(matrix)}
       <p class="note">Each bar shows the mix within one row. Invalid calls already failed the original schema.</p>
     </section>
-    <section id="versions"><div class="eyebrow">03 &nbsp; / &nbsp; Released packages</div>
+    <section id="versions"><div class="eyebrow">Released packages</div>
       <h2>Compare Knolo versions</h2>
       <p>Run the same sampled calls against two published versions of <code>@knolo/mcp</code> locally. These checks are separate from the parcel demo.</p>
       ${compareTable(comparison)}
     </section>
   </div>
-  <section id="proof"><div class="eyebrow">04 &nbsp; / &nbsp; Reproducibility</div>
+  ${sandbox}
+  <section id="proof"><div class="eyebrow">Reproducibility</div>
     <h2>What the receipts prove</h2>
     <p>Each receipt ties a playbook query and its authorized result to this image. The replay tests establish the compatibility findings for the supplied samples. A receipt alone cannot establish how a service behaves.</p>
     ${provenance(pin)}
-    <p class="screen note">This snapshot works offline. File links open the accompanying project files.</p>
+    <p class="screen note">The downloadable report works offline. All seven receipts refer to the original playbook image. The historical test uses a separate temporary image.</p>
   </section>
 </main>
 <footer><span>ChangeProof &nbsp; / &nbsp; Knolo Open-Source Challenge &nbsp;·&nbsp; Lane 3</span>
   <span>Apache-2.0 &nbsp;·&nbsp; Issue #294</span></footer>
-<script>${interaction}</script>
+<script>${interaction}
+${labCode}</script>
 </body></html>\n`;
 }
 
