@@ -16,7 +16,10 @@ The [competition branch](https://github.com/jajazpua/ChangeProof/tree/challenge/
 The GitHub Actions job runs on changes to this directory or its workflow on
 the challenge branch and on pull requests. The matrix combines
 Ubuntu, Windows and macOS runners with Node 20.20.2, 22.14.0 and
-24.24.0 (nine jobs, fail-fast disabled). Every job installs the same lockfile
+24.24.0 (nine jobs, fail-fast disabled). Pushes to `challenge/knolo-294-v3.1`
+use the standard `macos-15-intel` pool after repeated queue cancellations on
+Apple silicon during the challenge. Other triggers keep `macos-latest`.
+Both use the same tests. Every job installs the same lockfile
 with lifecycle scripts disabled, runs the full suite, tests the portable
 CI guard, checks both expected exit codes and verifies the saved receipts.
 It needs only read access. No release or credentials are published.
