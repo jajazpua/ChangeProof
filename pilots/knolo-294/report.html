@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
-<title>ChangeProof Replay v3 · Knolo Lab</title>
+<title>ChangeProof Replay v3.1 · Knolo Lab</title>
 <style>
 :root{
   --paper:#f8f8f3;--ink:#102c30;--gray:#526566;--line:#d2dad5;--bad:#b43524;
@@ -279,6 +279,13 @@ output{font-weight:600;overflow-wrap:anywhere}
   .proof>div,.case-body>*{min-width:0}
 }
 @media print{.actions,#history .screen{display:none}.history-grid{display:block}.history-grid table{font-size:9pt}}
+
+[hidden]{display:none!important}
+.proof>*,.case-body>*,.receipt,.source{min-width:0}
+.proof code,.receipt code,.source pre{word-break:break-word;overflow-wrap:anywhere}
+.copy{font-size:14px;min-height:44px;margin:6px 8px 0 0;border:1px solid var(--line)}
+@media screen and (max-width:850px){.receipt code{display:block}.proof,.case-body,.analysis{grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:370px){.brand span{font-size:14px}.receipt a{display:block;margin-left:0}.filters button{padding-inline:5px}}
 </style></head>
 <body>
 <header><div class="brand">
@@ -286,7 +293,7 @@ output{font-weight:600;overflow-wrap:anywhere}
     <rect width="32" height="32" rx="9" fill="#102c30"/>
     <path d="M7 10h9l4 4M7 21h7l11-11" fill="none" stroke="#b7fadd" stroke-width="3.3" stroke-linejoin="round"/>
     <circle cx="24" cy="21" r="2.1" fill="#ffaf86"/>
-  </svg><b>ChangeProof</b><span>Replay v3</span></div>
+  </svg><b>ChangeProof</b><span>Replay v3.1</span></div>
   <nav aria-label="Report"><a href="#cases">Cases</a><a href="#history">Knolo #255</a>
     <a href="#sandbox">Try JSON</a><a href="#proof">Evidence</a>
     <button id="print" class="js"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M5 7V2h10v5M5 15H2V7h16v8h-3M5 11h10v7H5z"/></svg>Print</button>
@@ -299,6 +306,7 @@ output{font-weight:600;overflow-wrap:anywhere}
     <p>A parcel server replaces “pending” with null. Its own checks pass. The old client crashes.</p>
     <div class="actions js"><button class="primary" id="apply">Apply repair</button><button id="advice">See Knolo guidance</button></div>
     <span class="sr" id="announce" aria-live="polite"></span>
+    <p class="screen note"><a href="index.html">← Replay v3.1 experiments</a></p>
     <p class="screen note" style="font-size:14px">The client runs in your browser on replies from three recorded local tests.</p>
   </div><fieldset class="console screen"><legend class="sr">Select a recorded server version</legend>
     <div class="trace-heading"><strong>Parcel status</strong><span>Recorded MCP trace</span></div>
@@ -379,10 +387,13 @@ output{font-weight:600;overflow-wrap:anywhere}
         <span>Receipt ID</span><code>qr_af84c8b57c994df882be8dbb</code><span>Object ID</span><code>sha256-fcf3fb4f69f164ec2acbee4827922298f626a50d34c69874920da24db6cbbd1d</code>
         <span>Bundle SHA-256</span><code>sha256-1e5a088e1360810e822bdc498413c99351c29172894ad45a71cd996030bc552c</code></div>
       <div class="source">
-        <h3>Knolo excerpt · <a href="playbook.md">playbook.md</a> · line 11</h3>
+        <h3>Knolo excerpt · <a href="playbook.html#cptoolgone">playbook.md</a> · line 11</h3>
         <blockquote>In the parcel example, the old zone call cannot be dispatched by name. Keep a forwarding alias with the original input and output shapes while clients migrate, or announce the removal as a breaking release. Recheck the old name against both lists. Never automatically retry a state-changing operation on the replacement tool.</blockquote>
         <p><a href="evidence/legacy-zone.receipt.json" download>Download this receipt</a> and verify it in the pilot directory after installation.</p>
-        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/legacy-zone.receipt.json --pack evidence/files.v5</pre>
+        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/legacy-zone.receipt.json --pack evidence/files.v5
+node node_modules/@knolo/cli/bin/knolo.mjs receipt cite evidence/legacy-zone.receipt.json --pack evidence/files.v5</pre>
+        <p>Recorded CLI result · Verified · allow · record-and-replay</p>
+        <button type="button" class="copy">Copy both commands</button> <a href="#legacy-zone">Direct link</a>
       </div>
     </div></details><details id="quote-country" data-group="break">
     <summary><span class="num">02</span><strong>quote-country</strong>
@@ -397,10 +408,13 @@ output{font-weight:600;overflow-wrap:anywhere}
         <span>Receipt ID</span><code>qr_d5a4bbfa09cc431e91021d1a</code><span>Object ID</span><code>sha256-0de11ea0bb8ba308fb5efead72989b506175781576252f320b76a338629c7fea</code>
         <span>Bundle SHA-256</span><code>sha256-f9d556a7d7c76478130cab8f0213747fae551a546825d77754728493aa8afb83</code></div>
       <div class="source">
-        <h3>Knolo excerpt · <a href="playbook.md">playbook.md</a> · line 17</h3>
+        <h3>Knolo excerpt · <a href="playbook.html#cprequired">playbook.md</a> · line 17</h3>
         <blockquote>The previous quote caller knows no country. Guessing one can change the price. Preserve the old behavior where unambiguous or offer a separately versioned tool. Test omitted, valid and explicitly null inputs. Ensure the old request gets the same units and destination semantics after any fix.</blockquote>
         <p><a href="evidence/quote-country.receipt.json" download>Download this receipt</a> and verify it in the pilot directory after installation.</p>
-        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/quote-country.receipt.json --pack evidence/files.v5</pre>
+        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/quote-country.receipt.json --pack evidence/files.v5
+node node_modules/@knolo/cli/bin/knolo.mjs receipt cite evidence/quote-country.receipt.json --pack evidence/files.v5</pre>
+        <p>Recorded CLI result · Verified · allow · record-and-replay</p>
+        <button type="button" class="copy">Copy both commands</button> <a href="#quote-country">Direct link</a>
       </div>
     </div></details><details id="zpl-label" data-group="break">
     <summary><span class="num">03</span><strong>zpl-label</strong>
@@ -415,10 +429,13 @@ output{font-weight:600;overflow-wrap:anywhere}
         <span>Receipt ID</span><code>qr_2cf7408eaf7a492f82d236b5</code><span>Object ID</span><code>sha256-603bb665d42bd24533d8e06922b3297b7154f7bc0b51d81d11f943b2608a90f0</code>
         <span>Bundle SHA-256</span><code>sha256-0f6f982b01a0e78453ac1161d4464cbec8e8a0f006d2b61ed7583239a140fc25</code></div>
       <div class="source">
-        <h3>Knolo excerpt · <a href="playbook.md">playbook.md</a> · line 23</h3>
+        <h3>Knolo excerpt · <a href="playbook.html#cpenum">playbook.md</a> · line 23</h3>
         <blockquote>The label printer needs zpl. The pdf call still works but produces a different format. Preserve zpl on the old interface or migrate the printer first. Keep pdf as a positive control and svg as an already-rejected control. Silent format substitution can pass schema validation while breaking the caller.</blockquote>
         <p><a href="evidence/zpl-label.receipt.json" download>Download this receipt</a> and verify it in the pilot directory after installation.</p>
-        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/zpl-label.receipt.json --pack evidence/files.v5</pre>
+        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/zpl-label.receipt.json --pack evidence/files.v5
+node node_modules/@knolo/cli/bin/knolo.mjs receipt cite evidence/zpl-label.receipt.json --pack evidence/files.v5</pre>
+        <p>Recorded CLI result · Verified · allow · record-and-replay</p>
+        <button type="button" class="copy">Copy both commands</button> <a href="#zpl-label">Direct link</a>
       </div>
     </div></details><details id="tracking-code" data-group="break">
     <summary><span class="num">04</span><strong>tracking-code</strong>
@@ -433,10 +450,13 @@ output{font-weight:600;overflow-wrap:anywhere}
         <span>Receipt ID</span><code>qr_c25d902ba1484280add696aa</code><span>Object ID</span><code>sha256-27b815dcf657be3209837d658e517516450899e4b15a5b74dc703ab69daea989</code>
         <span>Bundle SHA-256</span><code>sha256-2a45c257838c44301c0525066e0ea2aa1944302437cf77628df3c2cce86fcbbd</code></div>
       <div class="source">
-        <h3>Knolo excerpt · <a href="playbook.md">playbook.md</a> · line 29</h3>
+        <h3>Knolo excerpt · <a href="playbook.html#cptype">playbook.md</a> · line 29</h3>
         <blockquote>The old track call carries &quot;0012&quot;. An integer-only input rejects it. Test &quot;0012&quot;, &quot;12&quot; and 12 separately and check which records they identify. Retain the string field or version the interface. Do not suggest automatic numeric conversion without a documented mapping and collision checks.</blockquote>
         <p><a href="evidence/tracking-code.receipt.json" download>Download this receipt</a> and verify it in the pilot directory after installation.</p>
-        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/tracking-code.receipt.json --pack evidence/files.v5</pre>
+        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/tracking-code.receipt.json --pack evidence/files.v5
+node node_modules/@knolo/cli/bin/knolo.mjs receipt cite evidence/tracking-code.receipt.json --pack evidence/files.v5</pre>
+        <p>Recorded CLI result · Verified · allow · record-and-replay</p>
+        <button type="button" class="copy">Copy both commands</button> <a href="#tracking-code">Direct link</a>
       </div>
     </div></details><details id="pending-eta" data-group="break">
     <summary><span class="num">05</span><strong>pending-eta</strong>
@@ -451,10 +471,13 @@ output{font-weight:600;overflow-wrap:anywhere}
         <span>Receipt ID</span><code>qr_b95f9bf339864adebd3e91e0</code><span>Object ID</span><code>sha256-4300b8d6694c92067b28751809310d9d38bb5a1b1aa301fe8e32d3893759d416</code>
         <span>Bundle SHA-256</span><code>sha256-1b6f9cf089ca44d9466dc4e1ea0a6f8c00b7fb478e8a1fda6815727f898edb64</code></div>
       <div class="source">
-        <h3>Knolo excerpt · <a href="playbook.md">playbook.md</a> · line 35</h3>
+        <h3>Knolo excerpt · <a href="playbook.html#cpresult">playbook.md</a> · line 35</h3>
         <blockquote>The status tool can now return {&quot;eta&quot;:null} while a parcel is pending. A reader expecting a string fails even though the new provider contract permits null. Preserve the old representation if it remains truthful, or version the result and migrate readers before widening it. Never invent a delivery date. Test pending and scheduled parcels. Text fallback does not repair a typed reader.</blockquote>
         <p><a href="evidence/pending-eta.receipt.json" download>Download this receipt</a> and verify it in the pilot directory after installation.</p>
-        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/pending-eta.receipt.json --pack evidence/files.v5</pre>
+        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/pending-eta.receipt.json --pack evidence/files.v5
+node node_modules/@knolo/cli/bin/knolo.mjs receipt cite evidence/pending-eta.receipt.json --pack evidence/files.v5</pre>
+        <p>Recorded CLI result · Verified · allow · record-and-replay</p>
+        <button type="button" class="copy">Copy both commands</button> <a href="#pending-eta">Direct link</a>
       </div>
     </div></details><details id="pdf-label" data-group="control">
     <summary><span class="num">06</span><strong>pdf-label</strong>
@@ -469,10 +492,13 @@ output{font-weight:600;overflow-wrap:anywhere}
         <span>Receipt ID</span><code>qr_5c21aae4fc3c4c83a96dfb34</code><span>Object ID</span><code>sha256-0a24f59754a32d4b29dd46357d9fbd8ff9a017f97ed1aab3196c956a84035297</code>
         <span>Bundle SHA-256</span><code>sha256-c173eda0b45e858dfa47cd657e6ba5967d550075bc92e507b62e517d4a204400</code></div>
       <div class="source">
-        <h3>Knolo excerpt · <a href="playbook.md">playbook.md</a> · line 41</h3>
+        <h3>Knolo excerpt · <a href="playbook.html#cpstable">playbook.md</a> · line 41</h3>
         <blockquote>The old pdf label request still validates. Pair it with the rejected zpl request. Report the impact on zpl callers alone. After a fix, require both formats to pass and inspect the rendered documents separately before making a claim about printer behavior.</blockquote>
         <p><a href="evidence/pdf-label.receipt.json" download>Download this receipt</a> and verify it in the pilot directory after installation.</p>
-        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/pdf-label.receipt.json --pack evidence/files.v5</pre>
+        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/pdf-label.receipt.json --pack evidence/files.v5
+node node_modules/@knolo/cli/bin/knolo.mjs receipt cite evidence/pdf-label.receipt.json --pack evidence/files.v5</pre>
+        <p>Recorded CLI result · Verified · allow · record-and-replay</p>
+        <button type="button" class="copy">Copy both commands</button> <a href="#pdf-label">Direct link</a>
       </div>
     </div></details><details id="svg-label" data-group="control">
     <summary><span class="num">07</span><strong>svg-label</strong>
@@ -487,10 +513,13 @@ output{font-weight:600;overflow-wrap:anywhere}
         <span>Receipt ID</span><code>qr_356f6d17f3f0448f9686f2f4</code><span>Object ID</span><code>sha256-8543d7e64890edc74bc318203d8be8d6823cca7ef9ee03c23acc315c2c2b20f3</code>
         <span>Bundle SHA-256</span><code>sha256-678159f8c57cbd73c0f0e0eb897ec8cff383051b828cd2c5610c39e53d4dc57d</code></div>
       <div class="source">
-        <h3>Knolo excerpt · <a href="playbook.md">playbook.md</a> · line 47</h3>
+        <h3>Knolo excerpt · <a href="playbook.html#cpinvalid">playbook.md</a> · line 47</h3>
         <blockquote>The svg label request was never allowed by the old schema. Keep it as a negative control alongside pdf and zpl. If the old server actually accepted svg, record a discrepancy between implementation and contract and obtain a documented example before revising the baseline.</blockquote>
         <p><a href="evidence/svg-label.receipt.json" download>Download this receipt</a> and verify it in the pilot directory after installation.</p>
-        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/svg-label.receipt.json --pack evidence/files.v5</pre>
+        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/svg-label.receipt.json --pack evidence/files.v5
+node node_modules/@knolo/cli/bin/knolo.mjs receipt cite evidence/svg-label.receipt.json --pack evidence/files.v5</pre>
+        <p>Recorded CLI result · Verified · allow · record-and-replay</p>
+        <button type="button" class="copy">Copy both commands</button> <a href="#svg-label">Direct link</a>
       </div>
     </div></details></div></div>
     <table class="print cases"><thead><tr><th>Case &amp; lookup</th><th>What happened</th><th>Next step</th></tr></thead>
@@ -523,7 +552,7 @@ output{font-weight:600;overflow-wrap:anywhere}
       <td>12</td><td>52</td><td>0</td><td><strong>64</strong> / 64</td></tr></tbody>
     <tfoot><tr><th>Total<div class="bars" aria-hidden="true"><i class="bar b0" style="flex:67"></i><i class="bar b1" style="flex:108"></i><i class="bar b2" style="flex:92"></i></div></th>
       <td>67</td><td>108</td><td>92</td><td><strong>267</strong> / 267</td></tr></tfoot></table>
-      <p class="note">Each bar shows the mix within one row. Invalid calls already failed the original schema.</p>
+      <p class="note">Each bar shows the mix within one row. Invalid calls already failed the original schema.</p><p class="screen note"><a href="index.html#matrix">Browse all 267 scenarios</a></p>
     </section>
     <section id="versions"><div class="eyebrow">Released packages</div>
       <h2>Compare Knolo versions</h2>
@@ -572,7 +601,7 @@ npm run verify</pre>
     <a href="evidence/results.json" download>Download results</a><a href="cases.json">Fixtures</a>
     <a href="playbook.md">Playbook</a><a href="evidence/files.v5" download>V5 image</a>
     <a href="evidence/pin.json">Image pin</a><a href="evidence/proofs.json">CLI proofs</a><a href="README.md">Runbook</a></nav>
-    <p class="screen note">The downloadable report works offline. All seven receipts refer to the original playbook image. The historical test uses a separate temporary image.</p>
+    <p class="screen note">The downloadable report works offline. All seven fixture receipts refer to the original playbook image. <a href="index.html#receipts">Inspect the separate upgrade receipt</a>. The historical test uses a separate temporary image.</p>
   </section>
 </main>
 <footer><span>ChangeProof &nbsp; / &nbsp; Knolo Open-Source Challenge &nbsp;·&nbsp; Lane 3</span>
@@ -597,6 +626,29 @@ expander.addEventListener('click', () => {
 });
 rows.forEach(r => r.addEventListener('toggle', sync));
 document.querySelector('#print').addEventListener('click', () => window.print());
+function reveal() {
+  const el = rows.find(r => '#' + r.id === location.hash);
+  if (!el) return;
+  if (el.hidden) filters[0].click();
+  el.open = true;
+  sync();
+  el.scrollIntoView({block:'start'});
+}
+window.addEventListener('hashchange', reveal);
+reveal();
+for (const button of document.querySelectorAll('.copy')) button.addEventListener('click', async () => {
+  const node=button.parentElement.querySelector('pre');
+  try {
+    await navigator.clipboard.writeText(node.innerText);
+    button.textContent='Copied';
+  } catch {
+    const range=document.createRange();
+    range.selectNodeContents(node);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    button.textContent='Selected · copy manually';
+  }
+});
 document.body.classList.add('ready');
 
 function legacyReader(value) {
@@ -660,6 +712,10 @@ function legacyReader(value) {
     $('[data-filter="all"]').click();
     const target = $('#pending-eta');
     target.open = true;
+    if (location.hash !== '#pending-eta') {
+      try { history.replaceState(null, '', '#pending-eta'); }
+      catch { /* Sandboxed document. The row still opens. */ }
+    }
     target.querySelector('summary').focus({ preventScroll: true });
     target.scrollIntoView({ block: 'start' });
   });

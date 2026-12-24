@@ -1,6 +1,6 @@
 {
   "name": "changeproof-knolo-replay",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -8,17 +8,23 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test replay.test.mjs && node pack.mjs test && node review.mjs --check && node historical.mjs && node --test custom.test.mjs report.test.mjs",
+    "test": "node --test replay.test.mjs && node pack.mjs test && node review.mjs --check && node historical.mjs && node --test custom.test.mjs report.test.mjs && node --test dual.test.mjs integrity.test.mjs search/rank.test.mjs ui.test.mjs && node integrity.mjs --check && node search/run.mjs --check && node workbench.mjs --check",
     "historical": "node historical.mjs",
     "test:browser": "node browser-check.mjs",
     "replay": "node replay.mjs",
-    "verify": "node pack.mjs verify",
+    "verify": "node pack.mjs verify && node integrity.mjs --check",
     "build": "node pack.mjs build",
     "guide": "node pack.mjs guide",
     "demo": "node demo.mjs",
     "compare": "node compare.mjs",
     "matrix": "node matrix.mjs",
-    "report": "node review.mjs"
+    "report": "node review.mjs && node workbench.mjs",
+    "verify:fixtures": "node pack.mjs verify",
+    "diagnose": "node replay.mjs dual.json --dual-json",
+    "search": "node search/run.mjs --check",
+    "test:integrity": "node --test integrity.test.mjs && node integrity.mjs --check",
+    "test:upgrade": "node --test upgrade/gate.test.mjs",
+    "test:ui": "node workbench.mjs --check && node --test ui.test.mjs"
   },
   "dependencies": {
     "@knolo/box": "0.1.2",

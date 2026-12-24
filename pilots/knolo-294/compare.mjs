@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { replay } from './replay.mjs';
+import { checkContent, exportSearch, expectedBytes, query } from './integrity-core.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const evidence = join(here, 'evidence');
@@ -17,7 +18,7 @@ const pin = json(join(evidence, 'pin.json'));
 
 export async function probe(folder, frozen, progress = () => {}) {
   const root = mkdtempSync(join(tmpdir(), 'knolo-probe-'));
-  const client = new Client({ name: 'changeproof', version: '2.0.0' });
+  const client = new Client({ name: 'changeproof', version: '3.1.0' });
   const cases = [];
   try {
     const path = join(root, 'mcp.json');
@@ -54,7 +55,7 @@ export async function probe(folder, frozen, progress = () => {}) {
     assert.equal(mounts[0].stateRoot, pin.stateRoot);
     assert.equal(mounts[0].imageId, mount.id);
     const { hits, receipts } = await call('knolo_search', {
-      query: 'runtime chain', imageIds: [mounts[0].imageId]
+      query, imageIds: [mounts[0].imageId]
     });
     assert.equal(hits.length, 1);
     const { imageId, objectId, stateRoot, receiptId } = hits[0];
@@ -62,16 +63,27 @@ export async function probe(folder, frozen, progress = () => {}) {
     assert.equal(imageId, mount.id);
     assert.match(receiptId, /^qr_/);
     assert.equal(receiptId, receipts[0].receiptId);
+    assert.equal(hits[0].start, 0);
+    assert.equal(hits[0].end, expectedBytes);
+    assert.equal(receipts[0].resultRoot, hits[0].resultRoot);
+    checkContent(hits[0].excerpt);
+    // Export while the server's private audit directory still exists.
+    progress('receipt', 'knolo_search');
+    const search = exportSearch(root, path, hits[0]);
     const result = await call('knolo_get', { imageId, objectId, stateRoot });
     assert.equal(result.objectId, objectId);
     assert.equal(result.stateRoot, stateRoot);
-    assert.match(result.content, /## cpknolo /);
+    assert.equal(result.imageId, imageId);
+    const measured = checkContent(result.content);
+    assert.equal(result.start, 0);
+    assert.equal(result.end, measured.bytes);
     const { results } = await call('knolo_verify', { imageId });
     assert.equal(results[0].valid, true);
     assert.equal(results[0].stateRoot, pin.stateRoot);
     assert.equal(results[0].byteSha256, pin.sha256);
     progress('finish', 'knolo_verify');
-    return { version: pkg.version, catalog, cases };
+    const runtime = { search, content: result.content, measured };
+    return { version: pkg.version, catalog, cases, runtime };
   } finally {
     await client.close();
     rmSync(root, { recursive: true, force: true });

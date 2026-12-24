@@ -6,11 +6,14 @@ import { basename, dirname, join, resolve, sep } from 'node:path';
 // User input cannot choose file names. Resolve the parent first to catch aliases
 // of the checked-in evidence folder, including symlinks and directory junctions.
 export function guideArgs(args, shipped) {
-  const [input, action, dest] = args;
-  assert.ok(input && !input.startsWith('--') && (args.length === 1 ||
-    (args.length === 3 && ['--out', '--check'].includes(action) && dest && !dest.startsWith('--'))),
-    'Use guide my-cases.json [--out new-folder | --check saved-folder]');
-  if (!action) return { input };
+  const options = [...args];
+  const dualJson = options.includes('--dual-json');
+  if (dualJson) options.splice(options.indexOf('--dual-json'), 1);
+  const [input, action, dest] = options;
+  assert.ok(input && !input.startsWith('--') && (options.length === 1 ||
+    (options.length === 3 && ['--out', '--check'].includes(action) && dest && !dest.startsWith('--'))),
+    'Use guide my-cases.json [--dual-json] [--out new-folder | --check saved-folder]');
+  if (!action) return { input, dualJson };
   const path = resolve(dest);
   const folder = join(realpathSync(dirname(path)), basename(path));
   if (action === '--out') {
@@ -19,19 +22,28 @@ export function guideArgs(args, shipped) {
       !folder.toLowerCase().startsWith(protectedPath + sep), 'Cannot write into shipped evidence');
     assert.ok(!lstatSync(folder, { throwIfNoEntry: false }), 'Output folder already exists');
   }
-  return { input, action, folder };
+  return { input, action, folder, dualJson };
 }
 
 export const receiptName = i => 'lookup-' + String(i + 1).padStart(4, '0') + '.receipt.json';
 const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-function render({ pin, cases }) {
+function readerSummary({ structured, text, equal }) {
+  const status = value => value === 'pass' ? 'Pass' : 'Fail';
+  return `<ul>
+    <li>Structured client <strong>${status(structured)}</strong></li>
+    <li>Text JSON client <strong>${status(text)}</strong></li>
+    <li>Decoded JSON <strong>${equal ? 'Matches' : 'Differs'}</strong></li>
+  </ul>`;
+}
+
+function render({ pin, cases, dualJson }) {
   const states = { cpstable: 'Still accepted', cpinvalid: 'Already invalid' };
-  const rows = cases.map(({ id, key, tool, detail, query, objectId, content, proof }, i) => `
+  const rows = cases.map(({ id, key, tool, detail, query, objectId, content, proof, readers }, i) => `
 <section>
   <p class="state ${states[key] ? 'control' : ''}">${i + 1} / ${states[key] || 'Regression'}</p>
   <h2>${escape(id)}</h2>
-  <p><code>${escape(tool)}</code> · ${escape(detail)}</p>
+  <p><code>${escape(tool)}</code> · ${readers ? 'Two JSON clients' : escape(detail)}</p>${readers ? readerSummary(readers) : ''}
   <details open>
     <summary>Knolo lookup for “${escape(query)}”</summary>
     <pre>${escape(content)}</pre>
@@ -55,8 +67,9 @@ a,summary,.control{color:#006854}summary{cursor:pointer;font-weight:600}
 pre{white-space:pre-wrap;font:inherit;border-left:3px solid #006854;padding-left:1em}
 code{font-size:.9em}a{text-underline-offset:.2em}
 </style></head><body>
-<header>ChangeProof Replay v3</header><main>
-<h1>Local compatibility review</h1>
+<header>ChangeProof Replay ${dualJson ? 'v3.1 · Dual JSON' : 'v3'}</header><main>
+<h1>Local compatibility review</h1>${dualJson ? `
+<p>Each client checks the original output schema. The two decoded JSON values must also agree. Input-only rows have no response checks.</p>` : ''}
 <p>Replay checked ${cases.length} calls against your snapshots. The receipts verify which playbook sections Knolo returned. Each section uses a parcel example to illustrate the finding.</p>
 <a href="review.json">Review data and CLI output</a>
 ${rows}
@@ -67,8 +80,9 @@ ${rows}
 
 // Assemble everything before creating any output. Exclusive writes also prevent
 // accidental replacement if the destination appears while Knolo is running.
-export function finishGuide({ action, folder }, root, pin, cases) {
-  const data = { version: 1, pin, cases };
+export function finishGuide({ action, folder, dualJson }, root, pin, cases) {
+  // Preserve the byte format of v3 reviews when no reader mode was requested.
+  const data = dualJson ? { version: 2, dualJson: true, pin, cases } : { version: 1, pin, cases };
   const files = {
     'review.json': JSON.stringify(data, null, 2) + '\n',
     'report.html': render(data)

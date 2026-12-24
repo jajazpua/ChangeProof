@@ -72,7 +72,10 @@ export function install(root, pair) {
     }
   }
   mkdirSync(join(root, 'evidence'));
-  for (const name of ['compare.mjs', 'replay.mjs', 'evidence/files.v5', 'evidence/pin.json', 'evidence/policy.json']) {
+  for (const name of [
+    'compare.mjs', 'replay.mjs', 'integrity-core.mjs', 'excerpts.mjs', 'playbook.md',
+    'evidence/files.v5', 'evidence/pin.json', 'evidence/policy.json'
+  ]) {
     copyFileSync(join(pilot, name), join(root, name));
   }
   return folders;
@@ -100,6 +103,11 @@ export async function check(root, folders, pair) {
     second = await probe(folders[1], first.cases, progress);
   } catch (cause) {
     const at = { ...report, side: 'candidate', phase, tool };
+    if (phase === 'reply' && cause.code === 'RUNTIME_CONTENT_DIFFERS') {
+      const runtime = { ...cause.lengths, exactContent: false, receiptVerified: tool === 'knolo_get' };
+      return finish({ ...at, runtime }, 'regression', 1,
+        'Candidate content differed from the complete runtime guide');
+    }
     if (stages.has(phase) && ['AssertionError', 'TypeError', 'SyntaxError'].includes(cause.name)) {
       return finish(at, 'regression', 1, phase === 'input'
         ? 'Candidate changed the next request built from previous replies'
@@ -109,7 +117,12 @@ export async function check(root, folders, pair) {
   }
   try {
     const comparison = compareSamples(first, second);
-    return finish({ ...report, ...comparison }, 'pass', 0, 'Both releases passed four sampled calls each');
+    const runtime = [first, second].map(({ runtime: { measured, search } }) => ({
+      ...measured, exactContent: true, receiptVerified: search.proof.verify.ok,
+      objectId: search.objectId, resultRoot: search.resultRoot
+    }));
+    return finish({ ...report, ...comparison, runtime }, 'pass', 0,
+      'Both releases passed four sampled calls each with verified receipts and complete guide text');
   } catch (cause) {
     if (cause.name === 'AssertionError' && /rejected a previously valid input/.test(cause.message)) {
       return finish({ ...report, phase: 'catalog' }, 'regression', 1, 'Candidate catalog rejected a frozen input');

@@ -2,12 +2,12 @@ name: Knolo MCP upgrade gate
 
 on:
   push:
-    branches: [challenge/knolo-294-v2]
+    branches: [challenge/knolo-294-v2, challenge/knolo-294-v3.1]
     paths:
       - 'pilots/knolo-294/**'
       - '.github/workflows/knolo-upgrade.yml'
   pull_request:
-    branches: [challenge/knolo-294-v2]
+    branches: [challenge/knolo-294-v2, challenge/knolo-294-v3.1]
     paths:
       - 'pilots/knolo-294/**'
       - '.github/workflows/knolo-upgrade.yml'

@@ -2,6 +2,7 @@
 // Trusted synthetic snapshots only. No tool is executed during replay.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import Ajv2020 from 'ajv/dist/2020.js';
 
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -38,11 +39,46 @@ function observed(result, validate, label) {
   return result.structuredContent;
 }
 
+// Opt-in contract for hosts that publish the same JSON object in two forms.
+// Only parse this specific wire convention. Ordinary MCP prose remains valid.
+function textObject(result, validate, label) {
+  check(result.content.length === 1, label + ': need exactly one JSON text block');
+  let value;
+  try {
+    value = JSON.parse(result.content[0].text);
+  } catch {
+    // Avoid leaking a fragment of the supplied text through a parser diagnostic.
+    throw new Error(label + ': expected JSON in the text block');
+  }
+  check(object(value) && validate(value), label + ': JSON text must satisfy its own outputSchema');
+  return value;
+}
+
+function compareReaders(item, prior, next) {
+  const { id, beforeResult, afterResult } = item;
+  const baseline = textObject(beforeResult, prior.output, id + ' before');
+  check(isDeepStrictEqual(beforeResult.structuredContent, baseline),
+    id + ': baseline already disagrees across JSON channels');
+  const current = textObject(afterResult, next.output, id + ' after');
+  const accepts = value => prior.output(value) ? 'pass' : 'fail';
+  const structured = accepts(afterResult.structuredContent);
+  const text = accepts(current);
+  const equal = isDeepStrictEqual(afterResult.structuredContent, current);
+  const ok = structured === 'pass' && text === 'pass' && equal;
+  return {
+    key: ok ? 'cpstable' : 'cpresult',
+    detail: 'prior schema • structured=' + structured + ', text=' + text +
+      ', JSON agreement=' + (equal ? 'yes' : 'no'),
+    readers: { structured, text, equal }
+  };
+}
+
 function explain(error) {
   return (error.instancePath || '/') + ' ' + error.message;
 }
 
-export function replay(document) {
+export function replay(document, { dualJson = false } = {}) {
+  check(typeof dualJson === 'boolean', 'dualJson must be boolean');
   check(Array.isArray(document?.cases) && document.cases.length, 'need a nonempty cases array');
   // Schemas may reuse $id across releases. Do not register them globally.
   const ajv = new Ajv2020({ strict: true, ownProperties: true, allErrors: true, addUsedSchema: false });
@@ -79,6 +115,7 @@ export function replay(document) {
     // A candidate-conforming result can still break a consumer using the prior schema.
     observed(item.beforeResult, prior.output, id + ' before');
     const value = observed(item.afterResult, next.output, id + ' after');
+    if (dualJson) return { id, tool, ...compareReaders(item, prior, next) };
     return prior.output(value)
       ? finding('cpstable', 'prior consumer accepts sampled candidate output')
       : finding('cpresult', 'prior consumer rejected ' + explain(prior.output.errors[0]));
@@ -86,8 +123,12 @@ export function replay(document) {
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  const source = process.argv[2] ?? new URL('./cases.json', import.meta.url);
-  for (const { id, key, tool, detail } of replay(JSON.parse(readFileSync(source, 'utf8')))) {
+  const args = process.argv.slice(2);
+  const dualJson = args.includes('--dual-json');
+  if (dualJson) args.splice(args.indexOf('--dual-json'), 1);
+  check(args.length <= 1 && !args[0]?.startsWith('--'), 'Use replay [snapshot.json] [--dual-json]');
+  const source = args[0] ?? new URL('./cases.json', import.meta.url);
+  for (const { id, key, tool, detail } of replay(JSON.parse(readFileSync(source, 'utf8')), { dualJson })) {
     console.log([id, key, tool, detail].join('\t'));
   }
 }

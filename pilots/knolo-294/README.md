@@ -1,8 +1,31 @@
-# ChangeProof Replay v3 · Which MCP callers break after an upgrade?
+# ChangeProof Replay 3.1 · Did the whole answer arrive?
 
-[Knolo Open-Source Challenge #294](https://github.com/HiveForensics-AI/knolo-core/issues/294) · Lane 3 · [Apache-2.0](LICENSE)
+[Try the live lab](https://changeproof-replay.russet-spark-1861.chatgpt.site/) · [Review guide and video](https://changeproof-replay.russet-spark-1861.chatgpt.site/review.html) · [Offline lab](index.html) · [Check your own calls](CUSTOM.md) · [License](LICENSE)
 
-**[Try the browser demo](https://changeproof-replay.russet-spark-1861.chatgpt.site/)** · [Run the historical regression](historical.md) · [Check your own calls](CUSTOM.md)
+Knolo verifies which section a search returned. ChangeProof checks what the client actually received. Try the two checks on the same reply with the same receipt. Everything in the lab runs locally. Extract the full archive before opening it.
+
+1. Click **Simulate data loss**. Both JSON representations now contain the same shortened answer, 888 of 1,267 UTF-8 bytes.
+2. Click **Verify receipt**. The original search still checks out. The browser checks the saved CLI fields and, when available, SHA-256 digests.
+3. Click **Check actual content**. The missing 379 bytes include the paragraph about UTF-8 offsets. Expand the text comparison.
+4. Click **Apply repair**. Both copies return to the original. Run `npm run verify` to reproduce the actual CLI checks.
+
+The shortened answer is a controlled simulation. Both published MCP servers returned all 1,267 bytes in the recorded comparison. The [release experiment](index.html#versions) shows a separate observed issue where an exit code of zero masked damaged Unicode.
+
+## Review the evidence
+
+| Question | What to inspect |
+| --- | --- |
+| Can one repair leave another client broken? | [Four response states](index.html#readers) switch between structured and text JSON. The stricter mode is opt-in. |
+| Is the receipt for the right question? | [Eight bundles](index.html#receipts) include seven original fixtures and [one separate upgrade lookup](evidence/runtime/receipt.json). Try assigning a genuine PDF receipt to the pending ETA. |
+| Which calls failed? | [All 267 scenarios](index.html#matrix) show the call, schemas, prediction and outcome. [Download the data](scenarios.json). |
+| Can the playbook handle different wording? | [50 search trials](index.html#search) include 40 paraphrases and 10 unrelated questions. The first hit scored 38/50. Local ranking and abstention scored 45/50. [All five misses](search/README.md) remain visible, including one new miss. This small authored set describes one playbook. |
+| How can I rerun a release check? | [Upgrade gate](upgrade/README.md) and [CLI regression tests](regressions/README.md) include exact steps, controls and upstream credit. |
+
+[Download the public review ZIP](https://changeproof-replay.russet-spark-1861.chatgpt.site/ChangeProof-Replay-3.1-source.zip) and extract it into an empty folder. Open `pilots/knolo-294/index.html` to run the lab offline. Before installing packages, run `node pilots/knolo-294/review-kit.mjs check` from the extracted root.
+
+**Check the exact build.** Select the matching commit in [GitHub Actions](https://github.com/jajazpua/ChangeProof/actions?query=branch%3Achallenge%2Fknolo-294-v3.1). The Ubuntu Node 22 job publishes a review kit with a manifest digest. Compare that digest using the [verification steps](CHECKS.md#review-a-specific-build). The [original v3 video](review.html) covers the parcel example and the [earlier run](https://github.com/jajazpua/ChangeProof/actions/runs/51483149407/attempts/4) covers v3 only.
+
+## Replay the parcel client
 
 **One request, three results.** A parcel server changes its pending ETA from
 `"pending"` to `null`. Its own response validator stays green. An older client
@@ -16,9 +39,9 @@ playbook excerpt and its receipt. The browser runs the original JavaScript reade
 over recorded local MCP replies. You can also try a small sanitized JSON reply.
 The offline page makes no network requests on its own.
 
-## Review the challenge entry
+## Release evidence and upstream examples
 
-[One-minute walkthrough and evidence](https://changeproof-replay.russet-spark-1861.chatgpt.site/review.html) · [Lane 3 submission](https://github.com/HiveForensics-AI/knolo-core/issues/294#issuecomment-7981575491)
+[Original v3 walkthrough](review.html) · [Lane 3 submission](https://github.com/HiveForensics-AI/knolo-core/issues/294#issuecomment-7981575491)
 
 **Can a successful command damage the text?** The same V5 query exits 0 on
 three published CLI versions. At the edge of an emoji, one version emits a
@@ -39,7 +62,7 @@ refund rule. A separate [stdio test](https://github.com/HiveForensics-AI/knolo-c
 checks text-only callers across consecutive UTF-8 page breaks. These are
 separate upstream proposals with their own reviews and CI.
 
-## What changed in v3
+## Earlier v3 experiments included here
 
 - **Check your own upgrade.** Compare sanitized MCP catalogs and calls locally,
   save an HTML report and portable receipts, then check them again. Start with
@@ -58,8 +81,8 @@ separate upstream proposals with their own reviews and CI.
 ## Run locally
 
 Use Node.js 20+ and npm in `pilots/knolo-294`. Installation requires registry
-access or a populated cache. All subsequent tests run locally without a model,
-API key, network service or customer data.
+access or a populated cache. The main tests run locally without a model, API key or customer data.
+The separate upgrade tests install fresh temporary dependencies and also need registry access or a populated cache.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -68,6 +91,8 @@ npm test
 node --test ci-checks.test.mjs
 node ci-checks.mjs gates
 npm run verify
+npm run diagnose
+npm run test:upgrade
 ```
 
 | Check | What you can reproduce |
@@ -76,7 +101,7 @@ npm run verify
 | `npm run compare` | The same four sampled calls against published Knolo MCP 0.2.4 and 0.2.6. All eight passed in the [recorded run](evidence/results.json). |
 | `npm run matrix` | 267 generated cases checked against independent JavaScript predicates. 67 regressions, 108 surviving calls and 92 already-invalid inputs. |
 | `npm run historical` | Independently replay the UTF-8 page-boundary example using the original decoder and the upstream fix. |
-| `npm run test:browser` | Exercise the report at phone and desktop widths using Chrome. Set CHROME_BIN if needed. |
+| `npm run test:browser` | Exercise the lab and report at phone and desktop widths using Chrome. Set CHROME_BIN if needed. |
 | `npm run guide` | Seven replay decisions with source lines and migration advice retrieved via local Knolo MCP. |
 | `npm run build` | Rebuild the image and export fresh evidence into a new folder under `build/`. Submitted files stay intact. |
 
@@ -86,8 +111,7 @@ The comparison fixes the image, policy, inputs, client and dependencies,
 including core 6.2.4 and tools 0.2.2. It checks the published servers over
 stdio, following status → search → get → verify. The four sampled tools do
 not advertise an output schema. We check the fields the caller uses and
-compare JSON text with structured content at every step. This does not
-establish compatibility for every client, setting or host.
+compare JSON text with structured content at every step. Coverage is limited to the sampled inputs, host and versions.
 
 ## Why use Knolo?
 

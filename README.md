@@ -1,5 +1,11 @@
 # ChangeProof
 
+> **Knolo Challenge #294 · ChangeProof Replay v3.1**
+>
+> Can a verified lookup still reach a client with a paragraph missing? [Try the experiment](https://changeproof-replay.russet-spark-1861.chatgpt.site/) or [watch the original 60-second parcel demo](https://changeproof-replay.russet-spark-1861.chatgpt.site/review.html).
+>
+> [Run Replay](pilots/knolo-294/README.md) · [Verify the review kit](pilots/knolo-294/CHECKS.md#review-a-specific-build) · [Inspect seven receipt proofs](pilots/knolo-294/evidence/proofs.json) · [Check the eighth lookup](pilots/knolo-294/evidence/runtime/proof.json) · [View the submission](https://github.com/HiveForensics-AI/knolo-core/issues/294#issuecomment-7981575491)
+
 ### Catch breaking MCP and OpenAPI changes before they reach your users.
 
 **Independent, evidence-backed contract reviews for API teams, AI-agent developers and MCP maintainers.**

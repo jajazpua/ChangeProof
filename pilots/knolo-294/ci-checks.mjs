@@ -29,6 +29,9 @@ function summary() {
   const { matrix, demo, comparison, receipts } = JSON.parse(
     readFileSync(new URL('./evidence/results.json', import.meta.url), 'utf8')
   );
+  const runtime = JSON.parse(readFileSync(new URL('./evidence/runtime/proof.json', import.meta.url),'utf8'));
+  assert.equal(runtime.verify.ok,true);
+  assert.ok(!receipts.some(r=>r.receiptId===runtime.verify.receiptId));
   const lines = [
     '### ChangeProof • Knolo MCP ' + comparison.versions.join(' vs '),
     '',
@@ -38,11 +41,21 @@ function summary() {
     '| --- | --- |',
     '| Parcel client | ' + demo.map(d => d.consumer).join(' → ') + ' |',
     '| Finite cases | ' + matrix.passed + ' / ' + matrix.total + ' |',
-    '| Verified receipts | ' + receipts.length + ' |'
+    '| Fixture receipts | ' + receipts.length + ' |',
+    '| Upgrade receipt | ' + runtime.verify.receiptId + ' |'
   ];
   for (const tool of comparison.tools) {
     lines.push('| ' + tool.name + ' | ' + tool.passed.filter(Boolean).length +
       ' / ' + tool.passed.length + ' samples passed |');
+  }
+  if (process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_SHA) {
+    const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT } = process.env;
+    const repo = GITHUB_SERVER_URL + '/' + GITHUB_REPOSITORY;
+    const run = repo + '/actions/runs/' + GITHUB_RUN_ID + '/attempts/' + GITHUB_RUN_ATTEMPT;
+    const pin = JSON.parse(readFileSync(new URL('./evidence/pin.json', import.meta.url), 'utf8'));
+    lines.push('', '[Commit ' + GITHUB_SHA.slice(0, 8) + '](' + repo + '/commit/' + GITHUB_SHA + ')' +
+      ' · [Run ' + GITHUB_RUN_ID + ', attempt ' + GITHUB_RUN_ATTEMPT + '](' + run + ')',
+      '', 'Image SHA-256 `' + pin.sha256 + '`', '', 'State root `' + pin.stateRoot + '`');
   }
   const markdown = lines.join('\n') + '\n';
   if (process.env.GITHUB_STEP_SUMMARY) {

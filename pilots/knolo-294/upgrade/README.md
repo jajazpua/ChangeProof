@@ -107,9 +107,49 @@ never overwritten. Check the current step status before consuming an artifact.
 
 The reader derives the search from status and the get request from the hit.
 It checks the original call arguments, text JSON against structured content,
-required result fields, receipt linkage, the retrieved playbook heading and the
-verification result. An unrelated catalog change can pass. This is one call
-chain on one fixed pack. It does not certify every tool, client or deployment.
+required fields, the full retrieved guide and the image verification result.
+An unrelated catalog change can pass. Coverage is limited to one call chain
+on one pinned pack.
+
+## How can 379 bytes disappear after a verified lookup?
+
+Both MCP runs query `runtime chain`. The runner uses the pinned CLI to
+export, verify and cite each fresh search receipt in a temporary directory.
+It checks the receipt's object ID and result root against the hit. The
+separate `knolo_get` call must return the complete guide with its exact
+source locator, original byte range and text. The trusted source is the
+`cpknolo` section of [playbook.md](../playbook.md).
+For this release, that response is 1,267 UTF-8 bytes. Whitespace changes
+and equal-length substitutions also fail the comparison.
+
+The final [gate test](gate.test.mjs) shortens the candidate reply after
+the lookup in a disposable test client. Both representations still agree
+on the header and the first 888 bytes. The valid receipt covers the search.
+The new content check catches the missing paragraph and returns regression
+code 1. This loss is a simulated control. Both original releases pass
+with the full content.
+
+The [saved runtime receipt](../evidence/runtime/receipt.json) came from
+the 0.2.4 baseline. [CLI results](../evidence/runtime/proof.json) and the
+[recorded reply](../evidence/runtime/content.txt) accompany it. The seven
+parcel receipts are separate. From the pilot directory after installation,
+run the commands below to compare the saved files against a new local MCP
+lookup and inspect the individual CLI results.
+
+~~~sh
+node integrity.mjs --check
+node node_modules/@knolo/cli/bin/knolo.mjs receipt verify evidence/runtime/receipt.json --pack evidence/files.v5
+node node_modules/@knolo/cli/bin/knolo.mjs receipt cite evidence/runtime/receipt.json --pack evidence/files.v5
+~~~
+
+To retain a fresh baseline export, supply a new directory to
+`node integrity.mjs --out my-runtime`. Receipt IDs, timestamps and bundle
+digests can differ between runs. The source content, object ID and result
+root should match. The upgrade job records content measurements and
+receipt status for both versions in the JSON report. Live temporary
+receipts are discarded when the check finishes.
+
+## Lockfile scope
 
 The action accepts npm lockfile v2/v3 with an explicit public npm tarball,
 SHA-512 integrity and a stable numeric version at `node_modules/@knolo/mcp`.

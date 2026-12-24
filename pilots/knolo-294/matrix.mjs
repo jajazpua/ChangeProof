@@ -18,7 +18,7 @@ const result = value => ({
 });
 
 // Batch schema pairs in a catalog so each schema compiles only once per group.
-function group(name, generate) {
+function group(name, generate, records) {
   const document = { before: { tools: [] }, after: { tools: [] }, cases: [] };
   const expected = new Map();
   function pair(before, after) {
@@ -34,8 +34,15 @@ function group(name, generate) {
   }
   generate(pair);
   const summary = { name, total: expected.size, passed: 0, counts: counts() };
-  for (const { id, key } of replay(document)) {
+  for (const observed of replay(document)) {
+    const { id, key, tool } = observed;
     assert.equal(key, expected.get(id), name + ' / ' + id);
+    if (records) {
+      const sample = document.cases.find(row => row.id === id);
+      const find = side => document[side].tools.find(t => t.name === tool) ?? null;
+      records.push({ number: records.length + 1, group: name, sample,
+        before: find('before'), after: find('after'), expected: expected.get(id), observed });
+    }
     expected.delete(id);
     summary.counts[key]++;
     summary.passed++;
@@ -102,10 +109,10 @@ function outputs(pair) {
   }
 }
 
-export function runMatrix() {
+export function runMatrix(records) {
   const groups = [
-    group('Format sets', formats), group('Identifier types', identifiers),
-    group('Required fields', requirements), group('Result shapes', outputs)
+    group('Format sets', formats, records), group('Identifier types', identifiers, records),
+    group('Required fields', requirements, records), group('Result shapes', outputs, records)
   ];
   assert.deepEqual(groups.map(g => g.total), [168, 27, 8, 64]);
   const summary = { total: 0, passed: 0, counts: counts(), groups };

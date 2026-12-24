@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 | ChangeProof Replay v3.1 -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ChangeProof Replay 3.1 · Knolo compatibility lab</title>
+<style>@@STYLE@@</style></head>
+<body id="top"><header><a class="brand" href="#top">@@LOGO@@<strong>ChangeProof</strong><span>Replay 3.1</span></a>
+<nav aria-label="Experiments"><a href="#readers">Clients</a><a href="#receipts">Receipts</a><a href="#matrix">267 cases</a><a href="#search">Search</a></nav>
+<a class="outline" href="#reproduce">Reproduce ↘</a></header>
+<noscript>Enable JavaScript for interactive comparisons. The complete ZIP also includes a readable offline report.</noscript>
+<main>
+<section class="hero" id="integrity">
+<div><div class="kicker">Knolo #294 &nbsp; / &nbsp; Lane 3</div>
+<h1>Did the <em>whole</em> answer arrive?</h1>
+<p>Knolo can verify a lookup even when a client loses the last paragraph. Cut the reply short, then check the receipt and the text separately.</p>
+<div class="actions"><button id="cut" class="primary">Simulate data loss <span>→</span></button><button id="repair" disabled>Apply repair</button></div>
+<p class="hint">Local simulation on a recorded MCP reply. The original files stay intact.</p></div>
+<div class="console">
+<div class="cap"><strong>Delivery check</strong><span>knolo_get</span></div>
+<div id="gauge" role="img" aria-label="Bytes delivered"></div>
+<div class="meter"><div><small>Received</small><strong id="current">1,267</strong><span> / 1,267 B</span></div><div><small>Missing</small><strong id="delta">0</strong><span> B</span></div></div>
+<div class="checkline"><button id="verify">Verify receipt</button><output id="receiptState" aria-live="polite">Ready</output></div>
+<div class="checkline"><button id="check">Check actual content</button><output id="contentState" aria-live="polite">Ready</output></div>
+<p class="consoleNote" id="explain" aria-live="polite">The receipt covers the search. The byte check compares the delivered text with the complete section.</p>
+</div></section>
+<div class="inspect"><details id="diff"><summary>Compare the original and delivered text</summary>
+<p>Query <code>runtime chain</code> · section <code>cpknolo</code> · UTF-8. The marked segment includes two leading line breaks.</p>
+<div class="columns"><div><h3>Original</h3><pre id="original"></pre></div><div><h3>Delivered</h3><pre id="delivered"></pre></div></div>
+</details><a href="#proof-runtime">Inspect the upgrade receipt ↓</a></div>
+<p class="hint" id="scope">Browser checks compare the embedded bundle with recorded CLI fields and use SHA-256 when available. Run <code>npm run verify</code> to replay Knolo verification locally.</p>
+<div class="rail"><a href="#matrix"><strong>267</strong><span>synthetic cases</span></a><a href="#receipts"><strong>7 + 1</strong><span>Knolo receipts</span></a><a href="#search"><strong>50</strong><span>search trials</span></a></div>
+<a href="#versions" class="real"><span class="kicker">Published CLI releases</span><b>Exit 0 on both runs. Only one preserved valid text.</b><span>6.2.11 → 6.2.12 ↘</span></a>
+
+<section id="readers"><div class="kicker">01 &nbsp; / &nbsp; Two clients</div>
+<h2>One fix can leave a client behind.</h2>
+<p>Both clients call <code>eta.toUpperCase()</code>. One reads structured data. The other parses a JSON text block. Try repairing just one of the two replies.</p>
+<div class="actions picks" role="group" aria-label="Synthetic response state">
+<button data-stage="0">Both broken</button><button data-stage="1">Structured only</button><button data-stage="2">Text only</button><button data-stage="3">Both repaired</button></div>
+<div class="columns reader" aria-live="polite"><article><small>Structured client</small><code id="structured"></code><strong id="outStructured"></strong></article>
+<article><small>Text JSON client</small><code id="text"></code><strong id="outText"></strong></article></div>
+<p id="dualResult" aria-live="polite"></p>
+<p class="hint">Synthetic parcel example. The optional <code>--dual-json</code> mode applies only to tools whose text block promises the same JSON value.</p>
+<div class="links"><a href="#proof-pending-eta">See Knolo guidance</a>@@REPORT@@</div></section>
+
+<section id="receipts"><div class="kicker">02 &nbsp; / &nbsp; Evidence</div><h2>Trace each recommendation.</h2>
+<p>Seven original fixture receipts and one new upgrade receipt share the same V5 image. Open a row for the source lines, recorded CLI result and commands.</p>
+<div class="actions"><button id="verifyAll" class="primary">Check all 8 bundles</button><output id="allState" aria-live="polite"></output></div>
+<div id="proofs" class="list"></div>
+<div class="control"><h3>Can a valid receipt answer the wrong question?</h3>
+<p>Use the PDF lookup in place of the nullable ETA lookup. Check its own evidence, then check whether it belongs to the selected case.</p>
+<button id="wrong">Try the wrong receipt</button><output id="wrongState" aria-live="polite"></output></div></section>
+
+<section id="matrix"><div class="kicker">03 &nbsp; / &nbsp; Scenario explorer</div>
+<h2>267 predictions matched.</h2>
+<p>67 regressions, 108 surviving calls and 92 inputs that already failed. The expected outcomes come from independent rules over four finite domains.</p>
+<div class="filters"><input id="findCase" type="search" placeholder="Search cases, e.g. 0012" aria-label="Search scenarios">
+<select id="domain" aria-label="Scenario group"><option value="">All groups</option><option>Format sets</option><option>Identifier types</option><option>Required fields</option><option>Result shapes</option></select>
+<select id="outcome" aria-label="Scenario outcome"><option value="">All outcomes</option><option value="break">Breaks</option><option value="stable">Stable</option><option value="invalid">Already invalid</option></select>
+<button id="resetCase">Reset</button></div>
+<div class="line"><output id="caseCount" aria-live="polite"></output><button data-download="matrix">All cases ↓ JSON</button></div>
+<div class="list" id="cases"></div><div id="casePages" class="pager"></div></section>
+
+<section id="search"><div class="kicker">04 &nbsp; / &nbsp; Retrieval quality</div>
+<h2>Which questions find the right section?</h2>
+<p>40 paraphrases target eight sections. Ten more questions should return no answer. Compare the first Knolo hit with a local ranking of the same results. Inspect every miss below.</p>
+<div id="quality" class="columns reader"></div>
+<p class="hint" id="method"></p>
+<div class="filters"><input id="findQuery" type="search" placeholder="Search 50 prompts" aria-label="Search prompts">
+<select id="kind" aria-label="Question set"><option value="">All questions</option><option value="in">In scope</option><option value="out">Out of scope</option></select>
+<select id="miss" aria-label="Question result"><option value="">All results</option><option value="raw">Knolo misses</option><option value="assisted">Local misses</option><option value="both">Both missed</option><option value="change">Different answers</option></select><button id="resetQuery">Reset</button></div>
+<div class="line"><output id="queryCount" aria-live="polite"></output><button data-download="search">Search results ↓ JSON</button></div>
+<div class="list" id="questions"></div><div id="queryPages" class="pager"></div></section>
+
+<section id="versions"><div class="kicker">05 &nbsp; / &nbsp; Published releases</div><h2>Same inputs, different results.</h2>
+<p>Unmodified CLI releases processed a parcel symbol at a snippet boundary, a UTF-8 configuration with a byte order mark and a skill using Windows line endings. These separate tests use their own image.</p>
+<div class="actions picks" role="group" aria-label="Release experiment"><button data-release="query">Unicode</button><button data-release="mount">UTF-8 BOM</button><button data-release="skill">CRLF</button></div>
+<div id="releases" class="releaseGrid" aria-live="polite"></div><p id="releaseText" class="hint"></p>
+<div class="links"><button data-download="releases">Release evidence ↓ JSON</button>@@HISTORICAL@@</div>
+</section>
+<section id="reproduce"><div class="kicker">06 &nbsp; / &nbsp; Reproduce</div><h2>Check it on your own machine.</h2>
+<p>In the extracted source, use Node.js 20+ and npm. Installation needs the registry or a populated cache. The replay and receipt checks run locally.</p>
+<pre class="commands">cd pilots/knolo-294
+npm ci --ignore-scripts --no-audit --no-fund
+npm run verify
+npm run diagnose
+npm test</pre>
+<div class="links">@@SOURCES@@<button data-download="image">V5 image ↓</button><button data-download="pin">Image pin ↓</button><button data-download="proofs">All CLI outputs ↓</button></div>
+<details id="pin"><summary>Image SHA-256 and state root</summary><pre id="pinText"></pre></details></section></main>
+<footer><span>ChangeProof Replay 3.1 · Apache-2.0</span><a href="#top">Back to top ↑</a></footer>
+<script type="application/json" id="data">@@DATA@@</script><script>@@LOGIC@@</script></body></html>

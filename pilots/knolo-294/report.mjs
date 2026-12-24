@@ -63,6 +63,7 @@ function caseRow(r, index, calls) {
   const badge = status(r.key);
   const bundle = 'evidence/' + encodeURIComponent(r.id) + '.receipt.json';
   const section = excerpt(r.key);
+  const summary = read(local('evidence/proofs.json'))[r.id].verify;
   return `<details id="${esc(r.id)}" data-group="${badge === 'bad' ? 'break' : 'control'}">
     <summary><span class="num">${pad(index + 1)}</span><strong>${esc(r.id)}</strong>
       <span class="tool">${esc(r.tool)}</span><span class="tag ${badge}">${title}</span></summary>
@@ -76,10 +77,13 @@ function caseRow(r, index, calls) {
         <span>Receipt ID</span>${code(r.receiptId)}<span>Object ID</span>${code(r.objectId)}
         <span>Bundle SHA-256</span>${code(r.bundleSha256)}</div>
       <div class="source">
-        <h3>Knolo excerpt · <a href="playbook.md">playbook.md</a> · line ${section.line}</h3>
+        <h3>Knolo excerpt · <a href="playbook.html#${r.key}">playbook.md</a> · line ${section.line}</h3>
         <blockquote>${esc(section.quote)}</blockquote>
         <p><a href="${bundle}" download>Download this receipt</a> and verify it in the pilot directory after installation.</p>
-        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify ${bundle} --pack evidence/files.v5</pre>
+        <pre>node node_modules/@knolo/cli/bin/knolo.mjs receipt verify ${bundle} --pack evidence/files.v5
+node node_modules/@knolo/cli/bin/knolo.mjs receipt cite ${bundle} --pack evidence/files.v5</pre>
+        <p>Recorded CLI result · ${summary.ok ? "Verified" : "Failed"} · ${esc(summary.decision)} · ${esc(summary.integrity)}</p>
+        <button type="button" class="copy">Copy both commands</button> <a href="#${esc(r.id)}">Direct link</a>
       </div>
     </div></details>`;
 }
@@ -171,6 +175,29 @@ expander.addEventListener('click', () => {
 });
 rows.forEach(r => r.addEventListener('toggle', sync));
 document.querySelector('#print').addEventListener('click', () => window.print());
+function reveal() {
+  const el = rows.find(r => '#' + r.id === location.hash);
+  if (!el) return;
+  if (el.hidden) filters[0].click();
+  el.open = true;
+  sync();
+  el.scrollIntoView({block:'start'});
+}
+window.addEventListener('hashchange', reveal);
+reveal();
+for (const button of document.querySelectorAll('.copy')) button.addEventListener('click', async () => {
+  const node=button.parentElement.querySelector('pre');
+  try {
+    await navigator.clipboard.writeText(node.innerText);
+    button.textContent='Copied';
+  } catch {
+    const range=document.createRange();
+    range.selectNodeContents(node);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    button.textContent='Selected · copy manually';
+  }
+});
 document.body.classList.add('ready');
 `;
 
@@ -413,16 +440,23 @@ export function renderReport({ demo, matrix, receipts, comparison }) {
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
-<title>ChangeProof Replay v3 · Knolo Lab</title>
+<title>ChangeProof Replay v3.1 · Knolo Lab</title>
 <style>${style}
-${labStyle}</style></head>
+${labStyle}
+[hidden]{display:none!important}
+.proof>*,.case-body>*,.receipt,.source{min-width:0}
+.proof code,.receipt code,.source pre{word-break:break-word;overflow-wrap:anywhere}
+.copy{font-size:14px;min-height:44px;margin:6px 8px 0 0;border:1px solid var(--line)}
+@media screen and (max-width:850px){.receipt code{display:block}.proof,.case-body,.analysis{grid-template-columns:minmax(0,1fr)}}
+@media screen and (max-width:370px){.brand span{font-size:14px}.receipt a{display:block;margin-left:0}.filters button{padding-inline:5px}}
+</style></head>
 <body>
 <header><div class="brand">
   <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
     <rect width="32" height="32" rx="9" fill="#102c30"/>
     <path d="M7 10h9l4 4M7 21h7l11-11" fill="none" stroke="#b7fadd" stroke-width="3.3" stroke-linejoin="round"/>
     <circle cx="24" cy="21" r="2.1" fill="#ffaf86"/>
-  </svg><b>ChangeProof</b><span>Replay v3</span></div>
+  </svg><b>ChangeProof</b><span>Replay v3.1</span></div>
   <nav aria-label="Report"><a href="#cases">Cases</a><a href="#history">Knolo #255</a>
     <a href="#sandbox">Try JSON</a><a href="#proof">Evidence</a>
     <button id="print" class="js"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M5 7V2h10v5M5 15H2V7h16v8h-3M5 11h10v7H5z"/></svg>Print</button>
@@ -435,6 +469,7 @@ ${labStyle}</style></head>
     <p>A parcel server replaces “pending” with null. Its own checks pass. The old client crashes.</p>
     <div class="actions js"><button class="primary" id="apply">Apply repair</button><button id="advice">See Knolo guidance</button></div>
     <span class="sr" id="announce" aria-live="polite"></span>
+    <p class="screen note"><a href="index.html">← Replay v3.1 experiments</a></p>
     <p class="screen note" style="font-size:14px">The client runs in your browser on replies from three recorded local tests.</p>
   </div>${demoPanel(demo, calls.get('pending-eta').call.params)}</section>
   <div class="stats">
@@ -454,7 +489,7 @@ ${labStyle}</style></head>
       <h2>Check the classifier</h2>
       <p>Separate rules predict the outcome of each combination. A match means the classifier got the expected answer, even for a break.</p>
       ${matrixTable(matrix)}
-      <p class="note">Each bar shows the mix within one row. Invalid calls already failed the original schema.</p>
+      <p class="note">Each bar shows the mix within one row. Invalid calls already failed the original schema.</p><p class="screen note"><a href="index.html#matrix">Browse all 267 scenarios</a></p>
     </section>
     <section id="versions"><div class="eyebrow">Released packages</div>
       <h2>Compare Knolo versions</h2>
@@ -467,7 +502,7 @@ ${labStyle}</style></head>
     <h2>What the receipts prove</h2>
     <p>Each receipt ties a playbook query and its authorized result to this image. The replay tests establish the compatibility findings for the supplied samples. A receipt alone cannot establish how a service behaves.</p>
     ${provenance(pin)}
-    <p class="screen note">The downloadable report works offline. All seven receipts refer to the original playbook image. The historical test uses a separate temporary image.</p>
+    <p class="screen note">The downloadable report works offline. All seven fixture receipts refer to the original playbook image. <a href="index.html#receipts">Inspect the separate upgrade receipt</a>. The historical test uses a separate temporary image.</p>
   </section>
 </main>
 <footer><span>ChangeProof &nbsp; / &nbsp; Knolo Open-Source Challenge &nbsp;·&nbsp; Lane 3</span>

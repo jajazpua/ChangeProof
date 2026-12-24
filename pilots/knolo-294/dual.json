@@ -1,0 +1,82 @@
+{
+  "before": {
+    "tools": [{
+      "name": "status",
+      "inputSchema": {
+        "type": "object", "required": ["id"], "additionalProperties": false,
+        "properties": { "id": { "type": "string" } }
+      },
+      "outputSchema": {
+        "type": "object", "required": ["eta"], "additionalProperties": false,
+        "properties": { "eta": { "type": "string" } }
+      }
+    }]
+  },
+  "after": {
+    "tools": [{
+      "name": "status",
+      "inputSchema": {
+        "type": "object", "required": ["id"], "additionalProperties": false,
+        "properties": { "id": { "type": "string" } }
+      },
+      "outputSchema": {
+        "type": "object", "required": ["eta"], "additionalProperties": false,
+        "properties": { "eta": { "type": ["string", "null"] } }
+      }
+    }]
+  },
+  "cases": [
+    {
+      "id": "broken",
+      "call": { "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": { "name": "status", "arguments": { "id": "parcel-5" } } },
+      "beforeResult": {
+        "content": [{ "type": "text", "text": "{\"eta\":\"pending\"}" }],
+        "structuredContent": { "eta": "pending" }
+      },
+      "afterResult": {
+        "content": [{ "type": "text", "text": "{\"eta\":null}" }],
+        "structuredContent": { "eta": null }
+      }
+    },
+    {
+      "id": "structured-only",
+      "call": { "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+        "params": { "name": "status", "arguments": { "id": "parcel-5" } } },
+      "beforeResult": {
+        "content": [{ "type": "text", "text": "{\"eta\":\"pending\"}" }],
+        "structuredContent": { "eta": "pending" }
+      },
+      "afterResult": {
+        "content": [{ "type": "text", "text": "{\"eta\":null}" }],
+        "structuredContent": { "eta": "pending" }
+      }
+    },
+    {
+      "id": "text-only",
+      "call": { "jsonrpc": "2.0", "id": 3, "method": "tools/call",
+        "params": { "name": "status", "arguments": { "id": "parcel-5" } } },
+      "beforeResult": {
+        "content": [{ "type": "text", "text": "{\"eta\":\"pending\"}" }],
+        "structuredContent": { "eta": "pending" }
+      },
+      "afterResult": {
+        "content": [{ "type": "text", "text": "{\"eta\":\"pending\"}" }],
+        "structuredContent": { "eta": null }
+      }
+    },
+    {
+      "id": "repaired",
+      "call": { "jsonrpc": "2.0", "id": 4, "method": "tools/call",
+        "params": { "name": "status", "arguments": { "id": "parcel-5" } } },
+      "beforeResult": {
+        "content": [{ "type": "text", "text": "{\"eta\":\"pending\"}" }],
+        "structuredContent": { "eta": "pending" }
+      },
+      "afterResult": {
+        "content": [{ "type": "text", "text": "{\"eta\":\"pending\"}" }],
+        "structuredContent": { "eta": "pending" }
+      }
+    }
+  ]
+}

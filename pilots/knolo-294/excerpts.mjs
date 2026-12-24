@@ -11,13 +11,19 @@ export function excerpt(key) {
   const end = lines.findIndex((line, i) => i > start && line.startsWith('## '));
   const limit = end < 0 ? lines.length : end;
   const section = lines.slice(start, limit).join('\n').trimEnd();
-  const quote = lines[start + 4];
-  assert.ok(quote && section.endsWith(quote));
-  return { start: start + 1, end: limit, section, quote, line: start + 5 };
+  // Use the last nonempty line, even when a section has three paragraphs.
+  const last = start + section.split('\n').length - 1;
+  const quote = lines[last].trimEnd();
+  assert.ok(last > start && quote && section.endsWith(quote));
+  return { start: start + 1, end: limit, section, quote, line: last + 1 };
+}
+
+export function sectionContent(key) {
+  const { start, end, section } = excerpt(key);
+  return 'source: notes/playbook.md\nlocator: lines ' + start + '-' + end + '\n\n' + section;
 }
 
 export function checkSection(key, content) {
-  const { start, end, section } = excerpt(key);
-  assert.equal(content, 'source: notes/playbook.md\nlocator: lines ' + start + '-' + end + '\n\n' + section,
+  assert.equal(content, sectionContent(key),
     'Knolo returned different content or source lines for ' + key);
 }

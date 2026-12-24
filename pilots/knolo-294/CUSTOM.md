@@ -21,6 +21,59 @@ Expand a row to read the exact playbook passage and its source lines.
 verification and citation output. The receipt verifies the lookup against
 the pinned image. Replay classifies compatibility from the snapshots you supply.
 
+## Try a partial repair with two clients
+
+Use [dual.json](dual.json) when one client reads `structuredContent` and the
+other decodes the single text block as JSON. The sample runs entirely locally.
+To try just the classifier, use the first command. The next two commands
+save a report with four Knolo receipts and verify it in place. Choose a new
+output directory for each export.
+
+```sh
+node replay.mjs dual.json --dual-json
+npm run guide -- dual.json --dual-json --out dual-review
+npm run guide -- dual.json --dual-json --check dual-review
+```
+
+The original parcel client calls `eta.toUpperCase()`. The candidate schema
+allows a string or null. Only the last example repairs both clients.
+
+| Fixture | Structured client | Text JSON client | Values agree | Replay |
+| --- | --- | --- | --- | --- |
+| broken | TypeError | TypeError | Yes | cpresult |
+| structured-only | PENDING | TypeError | No | cpresult |
+| text-only | TypeError | PENDING | No | cpresult |
+| repaired | PENDING | PENDING | Yes | cpstable |
+
+The general classifier checks each decoded object against the original output
+schema. The parcel test also executes the actual sample reader for both
+representations. Run `node --test dual.test.mjs` to repeat it. These are
+synthetic examples, separate from the 267-case matrix and the seven original
+receipts. A receipt verifies a guidance lookup. The reader test establishes the
+behavior shown above.
+
+### When to use the flag
+
+Choose `--dual-json` only when a host promises the same JSON object in both
+channels. Without this flag the v3 response check evaluates only
+`structuredContent` and allows descriptive text. The option changes only
+cases with paired results. For programmatic use, call
+`replay(document, { dualJson: true })`.
+
+- Both channels must satisfy their provider schema at each stage. Supply exactly
+  one JSON text block per result. Malformed JSON, arbitrary prose, ambiguous
+  blocks or a baseline that already disagrees stop the run as inconclusive.
+- For a valid pair the original schema tests each candidate channel independently.
+  Even two accepted objects produce `cpresult` if their decoded values differ.
+  JSON object key order and whitespace do not affect equality. Values follow
+  JavaScript JSON parsing semantics.
+- In dual mode, `review.json` includes `dualJson: true` and a `readers` entry
+  for each result pair. The separate `structured` and `text` statuses are
+  `pass` or `fail`. The boolean `equal` covers decoded JSON agreement.
+  Use the same mode for export and verification. Reports compare diagnoses,
+  reader statuses and Knolo evidence. They omit raw payloads and cannot detect
+  every payload change that preserves these observations.
+
 ## Substitute a local snapshot
 
 Copy [example-custom.json](example-custom.json) to a private location.

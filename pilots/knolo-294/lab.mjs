@@ -96,6 +96,10 @@ function runInPage() {
     $('[data-filter="all"]').click();
     const target = $('#pending-eta');
     target.open = true;
+    if (location.hash !== '#pending-eta') {
+      try { history.replaceState(null, '', '#pending-eta'); }
+      catch { /* Sandboxed document. The row still opens. */ }
+    }
     target.querySelector('summary').focus({ preventScroll: true });
     target.scrollIntoView({ block: 'start' });
   });

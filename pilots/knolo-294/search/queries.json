@@ -1,0 +1,60 @@
+[
+  {"id":"Q01","query":"Why did the zone tool disappear from the catalog?","expected":"cptoolgone"},
+  {"id":"Q02","query":"Could permissions and pagination hide a tool that still exists?","expected":"cptoolgone"},
+  {"id":"Q03","query":"Can a forwarding alias keep the old name working during migration?","expected":"cptoolgone"},
+  {"id":"Q04","query":"Is it safe to retry a state-changing operation on a replacement tool?","expected":"cptoolgone"},
+  {"id":"Q05","query":"A command vanished after deployment. Was it renamed or filtered out?","expected":"cptoolgone"},
+
+  {"id":"Q06","query":"Why does the quote request now require a country?","expected":"cprequired"},
+  {"id":"Q07","query":"Does a JSON Schema default fill in a missing property?","expected":"cprequired"},
+  {"id":"Q08","query":"Should I distinguish an omitted argument from explicit null?","expected":"cprequired"},
+  {"id":"Q09","query":"Could guessing the destination change the price for old callers?","expected":"cprequired"},
+  {"id":"Q10","query":"An optional input became mandatory. Which clients are affected?","expected":"cprequired"},
+
+  {"id":"Q11","query":"The printer needs ZPL but the new label tool only accepts PDF.","expected":"cpenum"},
+  {"id":"Q12","query":"How can I detect a narrowed set of accepted values?","expected":"cpenum"},
+  {"id":"Q13","query":"What if one formerly accepted value fails while another passes?","expected":"cpenum"},
+  {"id":"Q14","query":"Can silent format substitution break a caller despite successful validation?","expected":"cpenum"},
+  {"id":"Q15","query":"Which enum constraint removed my output option?","expected":"cpenum"},
+
+  {"id":"Q16","query":"Can converting a tracking code to an integer discard leading zeros?","expected":"cptype"},
+  {"id":"Q17","query":"Why are 0012 and 12 different on the wire?","expected":"cptype"},
+  {"id":"Q18","query":"Should validator coercion be disabled when comparing identifiers?","expected":"cptype"},
+  {"id":"Q19","query":"Could two opaque keys collapse into the same number?","expected":"cptype"},
+  {"id":"Q20","query":"A shipment ID changed from text to numeric. Is conversion safe?","expected":"cptype"},
+
+  {"id":"Q21","query":"What happens when the ETA is null for a pending parcel?","expected":"cpresult"},
+  {"id":"Q22","query":"The provider accepts its own response but the old reader fails.","expected":"cpresult"},
+  {"id":"Q23","query":"Does a text fallback repair a typed consumer?","expected":"cpresult"},
+  {"id":"Q24","query":"How can structuredContent satisfy a new outputSchema and still break an app?","expected":"cpresult"},
+  {"id":"Q25","query":"Can I return an unknown delivery date without inventing one?","expected":"cpresult"},
+
+  {"id":"Q26","query":"How do I pair a passing request with a failing one?","expected":"cpstable"},
+  {"id":"Q27","query":"Does input validation alone establish business equivalence?","expected":"cpstable"},
+  {"id":"Q28","query":"The PDF label still validates. Should its callers get a warning?","expected":"cpstable"},
+  {"id":"Q29","query":"Which rendered documents should I inspect after both formats pass?","expected":"cpstable"},
+  {"id":"Q30","query":"Why keep a working example beside a broken one?","expected":"cpstable"},
+
+  {"id":"Q31","query":"Should I count a request already rejected by the baseline as a regression?","expected":"cpinvalid"},
+  {"id":"Q32","query":"The old schema never allowed SVG. Did this release break it?","expected":"cpinvalid"},
+  {"id":"Q33","query":"How do stale traces or mismatched versions affect a failure report?","expected":"cpinvalid"},
+  {"id":"Q34","query":"What if the old server accepted something its contract forbids?","expected":"cpinvalid"},
+  {"id":"Q35","query":"Which failing examples belong in quarantine before comparing releases?","expected":"cpinvalid"},
+
+  {"id":"Q36","query":"How do I carry the state root from knolo_search to knolo_get?","expected":"cpknolo"},
+  {"id":"Q37","query":"What should knolo_verify report for a mounted image?","expected":"cpknolo"},
+  {"id":"Q38","query":"Is JavaScript string length a safe byte cursor for UTF-8 pages?","expected":"cpknolo"},
+  {"id":"Q39","query":"Which IDs and session metadata can vary across MCP releases?","expected":"cpknolo"},
+  {"id":"Q40","query":"How do I resume a long read across an emoji boundary?","expected":"cpknolo"},
+
+  {"id":"Q41","query":"What is the weather forecast in Sacramento?","expected":null},
+  {"id":"Q42","query":"How do I grow basil indoors?","expected":null},
+  {"id":"Q43","query":"When is the next lunar eclipse?","expected":null},
+  {"id":"Q44","query":"Which bicycle helmet fits a toddler?","expected":null},
+  {"id":"Q45","query":"What are the opening hours of the city museum?","expected":null},
+  {"id":"Q46","query":"Where is my parcel right now?","expected":null},
+  {"id":"Q47","query":"How much does a label printer cost?","expected":null},
+  {"id":"Q48","query":"Can you quote a price for delivery to my country?","expected":null},
+  {"id":"Q49","query":"How do I install a PDF reader on Windows?","expected":null},
+  {"id":"Q50","query":"Can I change the color of a calendar emoji?","expected":null}
+]

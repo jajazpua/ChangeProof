@@ -1,5 +1,16 @@
 # Reusing and verifying ChangeProof Replay
 
+## Replay 3.1 checks
+
+The [competition branch](https://github.com/jajazpua/ChangeProof/tree/challenge/knolo-294-v3.1) carries v3.1. Check the commit in the [Replay runs](https://github.com/jajazpua/ChangeProof/actions?query=branch%3Achallenge%2Fknolo-294-v3.1) before comparing results.
+
+- `npm test` includes 35 Node tests plus the rebuilt pack, fresh retrievals, release comparison, historical example, fixed search results and generated-file checks.
+- `npm run verify` runs the Knolo CLI on seven fixture bundles and the separate runtime bundle. It also checks a fresh lookup and full text.
+- `npm run diagnose` compares both clients in four states. The [custom guide](CUSTOM.md) explains the opt-in contract.
+- `npm run test:upgrade` runs six controls including a truncated reply, a repaired response and a startup failure. The gate makes temporary installs.
+- `npm run test:ui` checks the generated pages, evidence fields, digests and mutations. The browser runner exercises real controls, all 267 cases and 50 questions, three release views and a wrong receipt.
+- `node workbench.mjs --standalone replay.html` builds a single-page offline preview. Open the full folder for separate files, the video and the custom JSON sandbox.
+
 ## Release checks
 
 The GitHub Actions job runs on changes to this directory or its workflow on
@@ -10,9 +21,7 @@ with lifecycle scripts disabled, runs the full suite, tests the portable
 CI guard, checks both expected exit codes and verifies the saved receipts.
 It needs only read access. No release or credentials are published.
 [The v2 baseline at a8515906](https://github.com/jajazpua/ChangeProof/actions/runs/51434931896/attempts/3)
-passed 9/9 on December 23, 2026. For the exact v3 revision, match the commit in
-[the branch runs](https://github.com/jajazpua/ChangeProof/actions/workflows/knolo-replay.yml?query=branch%3Achallenge%2Fknolo-294-v2)
-to the SHA being reviewed.
+passed 9/9 on December 23, 2026. The [earlier v3 run](https://github.com/jajazpua/ChangeProof/actions/runs/51483149407/attempts/4) belongs to commit `4878bca1` only.
 
 The replay jobs also install the [isolated release fixtures](regressions/README.md)
 with their own lockfile. For CLI 6.2.11, 6.2.12 and 6.2.13, the assertions check
@@ -29,6 +38,38 @@ layout bounds, sample JSON validation and repair. To run it locally use
 `npm run test:browser` with a local Chrome executable named `google-chrome`
 or set `CHROME_BIN` to its path.
 
+## Review a specific build
+
+The Ubuntu job on Node 22.14.0 creates one `ChangeProof-Replay-<commit>-<run>-<attempt>`
+artifact. Its ZIP contains `START_HERE.md`, a manifest with the Git commit and
+SHA-256 of every other file, the pilot and both workflows. The job builds from
+Git objects, checks local Markdown and HTML targets, tests detection of missing, extra
+and changed files, then installs and runs Knolo receipt verification and the
+report tests in a second clean copy. Only the original clean kit is uploaded.
+Check all nine job results separately. A retry can retain a kit from an earlier
+attempt at the same commit. GitHub may require sign-in to download artifacts.
+The requested retention period is 14 days.
+
+Extract into an empty directory. Before installing packages, run the command
+from the build summary in that directory. It supplies the expected digest
+of `review-manifest.json`. Without a supplied digest, the following check
+only compares files with the included manifest and checks internal consistency.
+
+```sh
+node pilots/knolo-294/review-kit.mjs check
+```
+
+For an independent live check, follow [the CLI steps](README.md#run-locally).
+To reproduce the kit in a Git checkout, run the following from `pilots/knolo-294`
+with Git and Node 20+. Choose a new destination directory.
+
+```sh
+node --test review-kit.test.mjs
+node review-kit.mjs build ../../../review-kit
+```
+
+## Exit codes and summary
+
 The gate and job-summary commands use Node directly, without POSIX shell
 syntax or PowerShell-specific code. Locally, after `npm ci`, run:
 
@@ -44,7 +85,7 @@ The summary prints to stdout outside CI, and appends UTF-8 to
 `GITHUB_STEP_SUMMARY` in CI. The guard requires an exact gate exit code
 and its expected final stage marker, so an uncaught startup failure that
 happens to return 1 cannot pass the candidate gate. Git attributes already
-force LF text checkouts and keep the V5 image binary; never regenerate or
+force LF text checkouts and keep the V5 image binary. Never regenerate or
 normalize the evidence merely to make a platform pass.
 
 - `node demo.mjs --gate candidate` returns 1 when the sample reader breaks.
@@ -96,7 +137,7 @@ examples. Inspect the actual validation path when applying it elsewhere.
 
 ## Portable evidence
 
-`npm test` checks seven unit tests, rebuilds the image from the playbook alone
+`npm test` begins with seven replay tests, rebuilds the image from the playbook alone
 and compares the image, pin and policy byte for byte. It verifies every saved
 bundle, issues fresh MCP searches and reads, checks the corresponding object
 and result root, and exercises CLI export, verify and cite on each fresh
@@ -104,7 +145,7 @@ receipt. Two controls reject a modified image and a valid receipt paired with
 the wrong query. The latter is a local application check. Receipt IDs, timing
 and bundle digests can differ on a fresh run.
 
-`npm run verify` verifies and cites all seven saved receipts against the
+`npm run verify` verifies and cites all seven fixture receipts and the upgrade receipt against the
 submitted image without rebuilding it. It prints the pending-ETA example.
 `npm run report` uses those stored lookups and reruns the matrix, local
 reader and live release comparison. The command runs independently of the

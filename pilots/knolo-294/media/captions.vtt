@@ -1,0 +1,66 @@
+WEBVTT
+
+00:00:00.170 --> 00:00:02.030
+The server says this reply is valid.
+
+00:00:02.130 --> 00:00:04.580
+So why did our app just crash?
+
+00:00:04.800 --> 00:00:06.210
+Here’s a delivery tracker.
+
+00:00:06.240 --> 00:00:10.140
+The old client takes the word “pending”
+and turns it into capital letters.
+
+00:00:10.330 --> 00:00:12.900
+After an upgrade, the server sends null.
+
+00:00:13.000 --> 00:00:14.700
+The client still expects text.
+
+00:00:15.000 --> 00:00:19.610
+ChangeProof runs that request again
+and catches the failure.
+
+00:00:20.110 --> 00:00:22.090
+Select “Apply repair”.
+
+00:00:22.160 --> 00:00:24.420
+The very same client works again.
+
+00:00:24.610 --> 00:00:26.020
+Now open the guidance.
+
+00:00:26.100 --> 00:00:30.490
+Knolo retrieves the exact passage
+from a local copy of the playbook.
+
+00:00:30.730 --> 00:00:35.090
+A portable receipt lets a reviewer
+verify what came back.
+
+00:00:35.330 --> 00:00:39.730
+Running the client tells us whether
+the repair actually worked.
+
+00:00:40.150 --> 00:00:43.000
+We also reproduced a real bug in Knolo.
+
+00:00:43.050 --> 00:00:44.880
+Look at these two pages.
+
+00:00:45.030 --> 00:00:46.940
+Six bytes went missing.
+
+00:00:47.010 --> 00:00:50.130
+With the original fix,
+all twenty-eight came back.
+
+00:00:50.530 --> 00:00:55.530
+Our replay passed nine checks
+across Ubuntu, Windows, and macOS.
+
+00:00:55.670 --> 00:00:59.780
+Try the demo, or replay your own calls
+before you upgrade.

@@ -67,3 +67,38 @@ test('local review handles repeated categories, controls and literal IDs without
   copyFileSync(join(folder, receiptName(2)), join(folder, receiptName(0)));
   run('--check', /unexpected receipt query/);
 });
+
+test('explicit dual mode survives receipt export and recheck with per-reader results', t => {
+  const root = mkdtempSync(join(tmpdir(), 'dual review '));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const input = join(root, 'calls.json'), folder = join(root, 'dual report');
+  const fixture = JSON.parse(read(join(here, 'dual.json')));
+  const privateValue = 'never-export-this-response';
+  fixture.cases[1].afterResult.structuredContent.eta = privateValue;
+  writeFileSync(input, JSON.stringify(fixture));
+  assert.throws(() => guideArgs([input, '--dual-json', '--dual-json'], evidence), /Use guide/);
+  const run = (action, expected) => {
+    const proc = spawnSync(process.execPath,
+      [join(here, 'pack.mjs'), 'guide', input, '--dual-json', action, folder],
+      { cwd: root, encoding: 'utf8', timeout: 120000 });
+    assert.ifError(proc.error);
+    assert.equal(proc.status, expected ? 1 : 0, proc.stderr);
+    if (expected) assert.match(proc.stderr, expected);
+    assert.ok(!proc.stdout.includes(privateValue));
+  };
+  run('--out');
+  for (const f of readdirSync(folder)) assert.ok(!read(join(folder, f)).includes(privateValue));
+  const html = read(join(folder, 'report.html'));
+  const data = JSON.parse(read(join(folder, 'review.json')));
+  assert.equal(data.dualJson, true);
+  assert.deepEqual(data.cases.map(r => r.key), ['cpresult', 'cpresult', 'cpresult', 'cpstable']);
+  assert.deepEqual(data.cases[1].readers, { structured: 'pass', text: 'fail', equal: false });
+  assert.match(html, /Structured client <strong>Pass<\/strong>[\s\S]*?Text JSON client <strong>Fail<\/strong>/);
+  assert.match(html, /Decoded JSON <strong>Differs<\/strong>/);
+  run('--check');
+  // Same diagnosis class and Knolo lookup, opposite individual reader outcomes.
+  fixture.cases[1].afterResult = fixture.cases[2].afterResult;
+  writeFileSync(input, JSON.stringify(fixture));
+  run('--check', /review.json differs/);
+  assert.equal(read(join(folder, 'report.html')), html);
+});

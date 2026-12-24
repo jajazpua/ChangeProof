@@ -1,7 +1,7 @@
 name: Knolo caller compatibility
 on:
   push:
-    branches: [main, challenge/knolo-294-v2]
+    branches: [main, challenge/knolo-294-v2, challenge/knolo-294-v3.1]
     paths:
       - 'pilots/knolo-294/**'
       - '.github/workflows/knolo-replay.yml'
@@ -28,10 +28,10 @@ jobs:
       run:
         working-directory: pilots/knolo-294
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
@@ -55,3 +55,24 @@ jobs:
         run: npm run test:browser
       - name: Publish the checked report in the job summary
         run: node ci-checks.mjs summary
+      - name: Build and test the review kit from the checked-out commit
+        if: runner.os == 'Linux' && matrix.node == '22.14.0'
+        shell: bash
+        run: |
+          node --test review-kit.test.mjs
+          node review-kit.mjs build "$RUNNER_TEMP/replay-kit"
+          cp -R "$RUNNER_TEMP/replay-kit" "$RUNNER_TEMP/clean review"
+          cd "$RUNNER_TEMP/clean review/pilots/knolo-294"
+          node review-kit.mjs check
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run verify
+          node --test report.test.mjs
+      - name: Upload the checked review kit
+        if: runner.os == 'Linux' && matrix.node == '22.14.0'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ChangeProof-Replay-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/replay-kit/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

@@ -82,13 +82,17 @@ function checkReceipt(dir, bundle, query, objectId) {
 function checkShipped(observations) {
   checkImage(shipped);
   const outputs = json(join(shipped, 'proofs.json'));
+  assert.equal(observations.length, 7);
+  assert.equal(new Set(observations.map(row => row.key)).size, 7);
   assert.deepEqual(Object.keys(outputs), observations.map(row => row.id));
   for (const { id, key } of observations) {
     const bundle = join(shipped, id + '.receipt.json');
     const proof = checkReceipt(shipped, bundle, queries[key]);
     assert.deepEqual(proof, outputs[id]);
+    console.log(id.padEnd(17) + ' verify OK  cite OK  ' + proof.verify.receiptId);
   }
   assert.deepEqual(outputs['pending-eta'], json(join(shipped, 'output.json')));
+  console.log(observations.length + '/7 fixture receipts verified and cited against the pinned image.');
   return outputs['pending-eta'];
 }
 
@@ -111,7 +115,7 @@ async function runSession(root, dir, observations, mode, guide = {}) {
     await client.connect(new StdioClientTransport({
       command: process.execPath, args: [bin('mcp'), '--config', config], cwd: root
     }));
-    for (const { id, key, tool, detail } of observations) {
+    for (const { id, key, tool, detail, readers } of observations) {
       // Search for a playbook example, never send the caller's arguments to MCP.
       const query = queries[key];
       const { hits, receipts } = await call('knolo_search', { query, imageIds: ['files'] });
@@ -138,7 +142,7 @@ async function runSession(root, dir, observations, mode, guide = {}) {
           if (exporting) assert.equal(receipt.receiptId, receiptId);
           assert.equal(proof.verify.receiptId, receipt.receiptId);
           assert.equal(receipt.queryResult.resultRoot, hits[0].resultRoot);
-          rows.push({ id, key, tool, detail, query, objectId, content, proof });
+          rows.push({ id, key, tool, detail, query, objectId, content, proof, ...(readers ? { readers } : {}) });
         } else {
           console.log(content + '\n');
         }
@@ -193,7 +197,7 @@ async function main(mode, root) {
 
   const guide = mode === 'guide' && process.argv.length > 3 ? guideArgs(process.argv.slice(3), shipped) : {};
   const input = guide.input ? resolve(guide.input) : join(here, 'cases.json');
-  const observations = replay(json(input));
+  const observations = replay(json(input), { dualJson: guide.dualJson });
   if (mode !== 'guide') {
     for (const row of observations) assert.match(row.id, /^[a-z0-9-]+$/);
   }

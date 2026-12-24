@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { check, install, release, select } from './gate.mjs';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -90,6 +90,13 @@ test('a direct npm lock change runs eight real calls and publishes JSON, summary
   assert.deepEqual(report.versions, [release(lock).version, release(head).version]);
   assert.deepEqual(report.tools.map(tool => tool.name), ['knolo_status', 'knolo_search', 'knolo_get', 'knolo_verify']);
   for (const tool of report.tools) assert.deepEqual(tool.passed, [true, true]);
+  assert.equal(report.runtime.length, 2);
+  for (const check of report.runtime) {
+    assert.equal(check.bytes, 1267);
+    assert.equal(check.exactContent, true);
+    assert.equal(check.receiptVerified, true);
+  }
+  assert.equal(report.runtime[0].sha256, report.runtime[1].sha256);
 });
 
 test('a deliberately inconsistent stdio reply is a regression, a failed startup is an error, restoring the package passes', async t => {
@@ -120,4 +127,33 @@ test('a deliberately inconsistent stdio reply is a regression, a failed startup 
   const repaired = await check(root, folders, pair);
   assert.deepEqual([repaired.status, repaired.exitCode], ['pass', 0]);
   console.log('Synthetic reply 1, startup 2, baseline error 2, restored real server 0');
+});
+
+test('matching text and structured replies can both lose a paragraph after a verified search', async t => {
+  const root = temp(t);
+  const pair = select(lock, head);
+  const folders = install(root, pair);
+  // Use the same isolated SDK instance as the gate. Models and servers stay untouched.
+  const fixture = join(root, 'client.mjs');
+  writeFileSync(fixture, "export { Client } from '@modelcontextprotocol/client';\n");
+  const { Client } = await import(pathToFileURL(fixture).href);
+  const call = Client.prototype.callTool;
+  let reads = 0;
+  const spy = t.mock.method(Client.prototype, 'callTool', async function (params, ...rest) {
+    const reply = await call.call(this, params, ...rest);
+    if (params.name !== 'knolo_get' || ++reads !== 2) return reply;
+    const body = reply.structuredContent.content;
+    const content = body.slice(0, body.lastIndexOf('\n\n'));
+    assert.match(content, /## cpknolo /);
+    const shortened = { ...reply.structuredContent, content };
+    return { ...reply, structuredContent: shortened, content: [{ type: 'text', text: JSON.stringify(shortened) }] };
+  });
+  const result = await check(root, folders, pair);
+  spy.mock.restore();
+  assert.equal(reads, 2);
+  assert.deepEqual([result.status, result.exitCode, result.side, result.phase, result.tool],
+    ['regression', 1, 'candidate', 'reply', 'knolo_get']);
+  assert.deepEqual(result.runtime,
+    { expectedBytes: 1267, actualBytes: 888, exactContent: false, receiptVerified: true });
+  console.log('Simulated loss after a verified lookup: 888/1267 bytes, both channels equal, exit 1');
 });
