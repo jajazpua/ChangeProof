@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         ## Request a quote — no checkout or payment on GitHub
-        The **$49 pilot scope** covers one before/after comparison of one OpenAPI or
+        The **$49 Professional review** covers one before/after comparison of one OpenAPI or
         MCP contract and **up to three selected operations or tools**, subject to
         confirmation before work starts. Larger reviews are quoted separately.
         This is a **public issue**. Share only public or sanitized contract information.
@@ -53,7 +53,7 @@ body:
     attributes:
       label: "Expected scope"
       options:
-        - "$49 pilot scope — one comparison, up to 3 operations/tools (subject to confirmation)"
+        - "$49 Professional review — one comparison, up to 3 operations/tools (subject to confirmation)"
         - "Several changes or definitions"
         - "Recurring checks (discovery only; no hosted service promised)"
         - "Unsure — please help scope"
@@ -63,7 +63,7 @@ body:
     id: selected-operations
     attributes:
       label: "Operations or tool names to review"
-      description: "For the $49 pilot scope, select up to three. Use HTTP method + path, operationId, or MCP tool name. If unsure, write 'Please help select the scope'."
+      description: "For the $49 Professional review, select up to three. Use HTTP method + path, operationId, or MCP tool name. If unsure, write 'Please help select the scope'."
       placeholder: |
         POST /orders
         operationId: getOrder
