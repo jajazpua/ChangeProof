@@ -1,0 +1,215 @@
+name: ChangeProof API Platform 8873 expanded regression
+run-name: API Platform 8873 - historical comparison and positive regressions
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [verify/api-platform-8873-expanded]
+    paths:
+      - .github/workflows/api-platform-8873-expanded.yml
+      - pilots/api-platform-8873-expanded/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-platform-8873-expanded-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  COMPOSER_ROOT_VERSION: 5.0.x-dev
+  COMPOSER_NO_INTERACTION: '1'
+  APP_ENV: test
+  APP_PHPUNIT: 'true'
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  compare:
+    if: github.repository == 'jajazpua/ChangeProof' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Initialize comparison evidence
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          echo 'NOT_RUN: setup and both actual test executions are still required.' > reports/INITIAL_STATUS.txt
+
+      - name: Check out this comparison kit
+        id: kit_checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: kit
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check out the unchanged historical ChangeProof tests
+        id: submitted_checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jajazpua/ChangeProof
+          ref: 9c2e37fbebfd215c20f70511f3b751ed2a1a31af
+          path: submitted
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check out the API Platform revision from the failed run
+        id: upstream_checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: api-platform/core
+          ref: 87e14ee723dd901cc5ce890e4e4c9d414a78b5b3
+          path: api-platform
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python for the unchanged verifier and JUnit guards
+        id: python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6, same pin as historical workflow
+        with:
+          python-version: '3.12'
+
+      - name: Validate inputs and restore the historical lock
+        id: inputs
+        run: |
+          set -euo pipefail
+          # Restore the exact 634,409-byte lock from the original CI artifact.
+          lock=kit/pilots/api-platform-8873-comparison/historical/composer.lock
+          base64 --decode "$lock.xz.b64" | xz --decompress --memlimit-decompress=64MiB > "$lock"
+          echo "83e599a519a141dbcbff8ce6ea3bfb7e3931f535d9d84a346452efc1ef15e293  $lock" | sha256sum --check -
+          python -B kit/pilots/api-platform-8873-comparison/scripts/prepare.py \
+            --kit kit/pilots/api-platform-8873-comparison \
+            --upstream api-platform --submitted submitted --reports reports \
+            2>&1 | tee reports/input-validation.log
+
+      - name: Run the original public verifier and all its existing mutation tests
+        id: fixture
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check \
+            -r submitted/pilots/api-platform-8873/requirements.txt \
+            2>&1 | tee reports/python-install.log
+          python -m pip freeze > reports/python-installed.txt
+          python -B submitted/pilots/api-platform-8873/verify.py \
+            | tee reports/public-verifier.json
+          python -B -m unittest discover -s submitted/tests \
+            -p 'test_api_platform_8873_verifier.py' -v \
+            2>&1 | tee reports/original-verifier-tests.log
+
+      - name: Test the comparison guard against missing and misleading evidence
+        id: guard_tests
+        run: |
+          set -euo pipefail
+          python -B -m unittest discover \
+            -s kit/pilots/api-platform-8873-comparison/scripts \
+            -p 'test_compare_junit.py' -v \
+            2>&1 | tee reports/comparison-guard-selftests.log
+
+      - name: Set up shared PHP 8.3 and historical Composer 2.9.8
+        id: php
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2, same pin as historical workflow
+        with:
+          # setup-php selects a minor series. The actual patch/binary/INI are
+          # recorded and checked for equality between variants, not claimed pinned.
+          php-version: '8.3'
+          tools: composer:2.9.8
+          extensions: bcmath, ctype, curl, dom, fileinfo, filter, iconv, intl, mbstring, openssl, pdo, pdo_sqlite, simplexml, sodium, sqlite3, tokenizer, xml, xmlreader, xmlwriter, zip
+          ini-values: memory_limit=-1
+          coverage: none
+
+      - name: Install the recovered locked graph exactly once
+        id: dependencies
+        working-directory: api-platform
+        env:
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ github.token }}"}}'
+        run: |
+          set -euo pipefail
+          {
+            php --version
+            composer --version
+            php -m
+          } | tee ../reports/php-environment.txt
+          composer validate --no-check-publish --no-interaction --no-plugins \
+            2>&1 | tee ../reports/composer-validate.log
+          # Reuse the 49457998946 artifact's lock. No update or new resolution.
+          composer install --prefer-dist --no-interaction --no-progress \
+            --no-scripts --no-plugins \
+            2>&1 | tee ../reports/composer-install.log
+          composer check-platform-reqs --format=json --no-interaction --no-plugins \
+            | tee ../reports/platform-requirements.json
+          composer show --format=json --no-plugins > ../reports/composer-installed.json
+
+      - name: Run every MCP test on isolated baseline and fixed copies
+        id: variants
+        run: |
+          set -euo pipefail
+          python -B kit/pilots/api-platform-8873-comparison/scripts/run_variants.py \
+            --kit kit/pilots/api-platform-8873-comparison \
+            --upstream api-platform --submitted submitted \
+            --reports reports --workdir comparison-work \
+            2>&1 | tee reports/variant-execution.log
+
+      - name: Require the exact baseline failure and a fully passing fixed suite
+        id: comparison
+        if: ${{ always() && (steps.variants.outcome == 'success' || steps.variants.outcome == 'failure') }}
+        run: |
+          set -euo pipefail
+          python -B kit/pilots/api-platform-8873-comparison/scripts/compare_junit.py \
+            --baseline-source reports/baseline/McpTest.php \
+            --fixed-source reports/fixed/McpTest.php \
+            --historical-junit kit/pilots/api-platform-8873-comparison/historical/mcp-junit.xml \
+            --historical-log kit/pilots/api-platform-8873-comparison/historical/phpunit.log \
+            --baseline-log reports/baseline/phpunit.log \
+            --baseline-junit reports/baseline/junit.xml \
+            --fixed-junit reports/fixed/junit.xml \
+            --baseline-exit-code reports/baseline/phpunit.exit-code \
+            --fixed-exit-code reports/fixed/phpunit.exit-code \
+            --baseline-guard-exit-code reports/baseline/original-junit-guard.exit-code \
+            --fixed-guard-exit-code reports/fixed/original-junit-guard.exit-code \
+            --output reports/junit-comparison.json \
+            2>&1 | tee reports/junit-comparison.log
+
+      - name: Save actual conclusions and fail on incomplete evidence
+        if: ${{ always() }}
+        env:
+          OUTCOME_KIT_CHECKOUT: ${{ steps.kit_checkout.outcome }}
+          OUTCOME_SUBMITTED_CHECKOUT: ${{ steps.submitted_checkout.outcome }}
+          OUTCOME_UPSTREAM_CHECKOUT: ${{ steps.upstream_checkout.outcome }}
+          OUTCOME_PYTHON: ${{ steps.python.outcome }}
+          OUTCOME_INPUTS: ${{ steps.inputs.outcome }}
+          OUTCOME_FIXTURE: ${{ steps.fixture.outcome }}
+          OUTCOME_GUARD_TESTS: ${{ steps.guard_tests.outcome }}
+          OUTCOME_PHP: ${{ steps.php.outcome }}
+          OUTCOME_DEPENDENCIES: ${{ steps.dependencies.outcome }}
+          OUTCOME_VARIANTS: ${{ steps.variants.outcome }}
+          OUTCOME_COMPARISON: ${{ steps.comparison.outcome }}
+        run: |
+          set -euo pipefail
+          python -B kit/pilots/api-platform-8873-comparison/scripts/summarize.py --reports reports
+
+      - name: Test the expanded JUnit guard
+        run: |
+          set -euo pipefail
+          python -B -m unittest discover -s kit/pilots/api-platform-8873-expanded -p test_expanded.py -v \
+            2>&1 | tee reports/expanded-guard-tests.log
+
+      - name: Run four additional positive PHPUnit cases on each isolated copy
+        run: |
+          set -euo pipefail
+          python -B kit/pilots/api-platform-8873-expanded/expanded.py \
+            --workdir comparison-work --reports reports/expanded \
+            2>&1 | tee reports/expanded-execution.log
+
+      - name: Upload both JUnit reports and diagnostics after success or failure
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api-platform-8873-expanded-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6
