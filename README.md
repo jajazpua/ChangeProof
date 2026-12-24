@@ -26,7 +26,7 @@ Preparing an API release or changing an MCP tool? Send **two versions of one Ope
 
 You get a short, evidence-linked report showing what changed, which callers may be affected, and what to test before rollout. The review is performed manually, with no GitHub account needed to request it on the website. This is a static contract review, not live testing or a guarantee of runtime compatibility.
 
-**[Request the $49 review](https://changeproofapi.com/quote?utm_source=github)** · [Request via GitHub](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) · [See a sample report (PDF)](demo/stripe-openapi-sample-report.pdf)
+**[Request the $49 review](https://changeproofapi.com/quote?plan=professional&utm_source=github)** · [Request via GitHub](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) · [See a sample report (PDF)](demo/stripe-openapi-sample-report.pdf)
 
 We confirm scope and timing before work starts. Larger reviews are quoted separately. A request does not charge you. Use only public or sanitized definitions.
 
