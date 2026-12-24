@@ -14,7 +14,14 @@ passed 9/9 on December 23, 2026. For the exact v3 revision, match the commit in
 [the branch runs](https://github.com/jajazpua/ChangeProof/actions/workflows/knolo-replay.yml?query=branch%3Achallenge%2Fknolo-294-v2)
 to the SHA being reviewed.
 
-All jobs also check [the independent #255 experiment](historical.md), a
+The replay jobs also install the [isolated release fixtures](regressions/README.md)
+with their own lockfile. For CLI 6.2.11, 6.2.12 and 6.2.13, the assertions check
+the exit code and the observed reply on the same inputs. The
+[upgrade workflow](../../.github/workflows/knolo-upgrade.yml) runs as a separate
+Ubuntu job on the competition branch. It checks an actual npm lockfile change
+when one is present, or the pinned pair otherwise. Read the mode in its summary.
+
+All replay jobs also check [the independent #255 experiment](historical.md), a
 [four-call local export](CUSTOM.md), the exact playbook quotes and the offline
 report. Each Ubuntu job runs Chrome at 390 × 844 and 1440 × 900. The browser
 test exercises all three states, guidance, filters, downloads by link target,

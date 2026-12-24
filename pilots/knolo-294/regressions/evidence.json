@@ -1,0 +1,212 @@
+{
+  "core": "6.2.4",
+  "tools": "0.2.2",
+  "pin": {
+    "sha256": "3bf38b270c1f7092da319759d11bc232777ae5173b37d8e01915f29faffb8d05",
+    "stateRoot": "sha256-750d05a436d6d2bd2f96ba82b884f236711e47655906e49c1e097f57a20b55f0"
+  },
+  "mcp": {
+    "0.2.4": {
+      "plain": {
+        "method": "knolo_status",
+        "imageId": "guide",
+        "stateRoot": "sha256-750d05a436d6d2bd2f96ba82b884f236711e47655906e49c1e097f57a20b55f0"
+      },
+      "bom": {
+        "exit": 1,
+        "error": "knolo-mcp: IMAGE_INVALID: Knolo MCP config is not valid JSON."
+      }
+    },
+    "0.2.6": {
+      "plain": {
+        "method": "knolo_status",
+        "imageId": "guide",
+        "stateRoot": "sha256-750d05a436d6d2bd2f96ba82b884f236711e47655906e49c1e097f57a20b55f0"
+      },
+      "bom": {
+        "method": "knolo_status",
+        "imageId": "guide",
+        "stateRoot": "sha256-750d05a436d6d2bd2f96ba82b884f236711e47655906e49c1e097f57a20b55f0"
+      }
+    }
+  },
+  "cli": {
+    "6.2.11": {
+      "mount": {
+        "plain": {
+          "exit": 0,
+          "id": "guide"
+        },
+        "bom": {
+          "exit": 1,
+          "error": "knolo: knolo-mcp.json is invalid JSON. Nothing was written."
+        }
+      },
+      "skill": {
+        "lf": {
+          "exit": 0,
+          "name": "parcel-eta",
+          "hits": 1
+        },
+        "crlf": {
+          "exit": 1,
+          "error": "knolo: SKILL_FRONTMATTER: SKILL.md must start with a frontmatter block."
+        }
+      },
+      "query": {
+        "jsonExit": 0,
+        "terminalExit": 0,
+        "resultRoot": "sha256-14766f41fa2c4b78060474adff6417cab8a6c54ef50b7b1e8009ff4fc06bdcfa",
+        "labels": [
+          {
+            "prefixUnits": 198,
+            "jsonUnits": 200,
+            "utf8RoundTrip": true,
+            "jsonTailUnits": [
+              "D83D",
+              "DCE6"
+            ],
+            "terminalTailUnits": [
+              "D83D",
+              "DCE6"
+            ]
+          },
+          {
+            "prefixUnits": 199,
+            "jsonUnits": 200,
+            "utf8RoundTrip": false,
+            "jsonTailUnits": [
+              "D83D"
+            ],
+            "terminalTailUnits": [
+              "FFFD"
+            ]
+          },
+          {
+            "prefixUnits": 200,
+            "jsonUnits": 200,
+            "utf8RoundTrip": true,
+            "jsonTailUnits": [],
+            "terminalTailUnits": []
+          }
+        ]
+      }
+    },
+    "6.2.12": {
+      "mount": {
+        "plain": {
+          "exit": 0,
+          "id": "guide"
+        },
+        "bom": {
+          "exit": 0,
+          "id": "guide"
+        }
+      },
+      "skill": {
+        "lf": {
+          "exit": 0,
+          "name": "parcel-eta",
+          "hits": 1
+        },
+        "crlf": {
+          "exit": 0,
+          "name": "parcel-eta",
+          "hits": 1
+        }
+      },
+      "query": {
+        "jsonExit": 0,
+        "terminalExit": 0,
+        "resultRoot": "sha256-14766f41fa2c4b78060474adff6417cab8a6c54ef50b7b1e8009ff4fc06bdcfa",
+        "labels": [
+          {
+            "prefixUnits": 198,
+            "jsonUnits": 200,
+            "utf8RoundTrip": true,
+            "jsonTailUnits": [
+              "D83D",
+              "DCE6"
+            ],
+            "terminalTailUnits": [
+              "D83D",
+              "DCE6"
+            ]
+          },
+          {
+            "prefixUnits": 199,
+            "jsonUnits": 199,
+            "utf8RoundTrip": true,
+            "jsonTailUnits": [],
+            "terminalTailUnits": []
+          },
+          {
+            "prefixUnits": 200,
+            "jsonUnits": 200,
+            "utf8RoundTrip": true,
+            "jsonTailUnits": [],
+            "terminalTailUnits": []
+          }
+        ]
+      }
+    },
+    "6.2.13": {
+      "mount": {
+        "plain": {
+          "exit": 0,
+          "id": "guide"
+        },
+        "bom": {
+          "exit": 0,
+          "id": "guide"
+        }
+      },
+      "skill": {
+        "lf": {
+          "exit": 0,
+          "name": "parcel-eta",
+          "hits": 1
+        },
+        "crlf": {
+          "exit": 0,
+          "name": "parcel-eta",
+          "hits": 1
+        }
+      },
+      "query": {
+        "jsonExit": 0,
+        "terminalExit": 0,
+        "resultRoot": "sha256-14766f41fa2c4b78060474adff6417cab8a6c54ef50b7b1e8009ff4fc06bdcfa",
+        "labels": [
+          {
+            "prefixUnits": 198,
+            "jsonUnits": 200,
+            "utf8RoundTrip": true,
+            "jsonTailUnits": [
+              "D83D",
+              "DCE6"
+            ],
+            "terminalTailUnits": [
+              "D83D",
+              "DCE6"
+            ]
+          },
+          {
+            "prefixUnits": 199,
+            "jsonUnits": 199,
+            "utf8RoundTrip": true,
+            "jsonTailUnits": [],
+            "terminalTailUnits": []
+          },
+          {
+            "prefixUnits": 200,
+            "jsonUnits": 200,
+            "utf8RoundTrip": true,
+            "jsonTailUnits": [],
+            "terminalTailUnits": []
+          }
+        ]
+      }
+    }
+  }
+}

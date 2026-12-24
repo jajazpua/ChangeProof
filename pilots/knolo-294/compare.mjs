@@ -15,7 +15,7 @@ const evidence = join(here, 'evidence');
 const json = path => JSON.parse(readFileSync(path, 'utf8'));
 const pin = json(join(evidence, 'pin.json'));
 
-async function probe(folder, frozen) {
+export async function probe(folder, frozen, progress = () => {}) {
   const root = mkdtempSync(join(tmpdir(), 'knolo-probe-'));
   const client = new Client({ name: 'changeproof', version: '2.0.0' });
   const cases = [];
@@ -35,10 +35,13 @@ async function probe(folder, frozen) {
     }));
     const catalog = await client.listTools();
     const call = async (name, args) => {
+      progress('input', name);
       const params = { name, arguments: args };
       if (frozen) assert.deepEqual(params, frozen[cases.length].call.params, 'caller inputs drifted');
       const call = { jsonrpc: '2.0', method: 'tools/call', id: cases.length + 1, params };
+      progress('call', name);
       const result = await client.callTool(params);
+      progress('reply', name);
       assert.ok(!result.isError, name + ' failed on ' + pkg.version);
       assert.equal(result.content[0].type, 'text');
       const value = JSON.parse(result.content[0].text);
@@ -67,6 +70,7 @@ async function probe(folder, frozen) {
     assert.equal(results[0].valid, true);
     assert.equal(results[0].stateRoot, pin.stateRoot);
     assert.equal(results[0].byteSha256, pin.sha256);
+    progress('finish', 'knolo_verify');
     return { version: pkg.version, catalog, cases };
   } finally {
     await client.close();
@@ -77,6 +81,10 @@ async function probe(folder, frozen) {
 export async function compare() {
   const first = await probe(join(here, 'node_modules/@knolo/mcp'));
   const second = await probe(join(here, 'node_modules/knolo-mcp-candidate'), first.cases);
+  return compareSamples(first, second);
+}
+
+export function compareSamples(first, second) {
   const catalogs = [first.catalog, second.catalog];
   const findings = replay({ before: first.catalog, after: second.catalog, cases: first.cases });
   const tools = findings.map(({ tool: name, key }) => {

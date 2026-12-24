@@ -1,0 +1,69 @@
+name: Knolo MCP upgrade gate
+
+on:
+  push:
+    branches: [challenge/knolo-294-v2]
+    paths:
+      - 'pilots/knolo-294/**'
+      - '.github/workflows/knolo-upgrade.yml'
+  pull_request:
+    branches: [challenge/knolo-294-v2]
+    paths:
+      - 'pilots/knolo-294/**'
+      - '.github/workflows/knolo-upgrade.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the action from the PR base or the pushed revision
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+          path: engine
+      - name: Read the previous lock on a push to an existing branch
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        id: previous
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.before }}
+          path: previous
+          persist-credentials: false
+          sparse-checkout: pilots/knolo-294/package-lock.json
+          sparse-checkout-cone-mode: false
+      - name: Read the PR head lock as data
+        if: github.event_name == 'pull_request'
+        id: proposed
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: proposed
+          persist-credentials: false
+          sparse-checkout: pilots/knolo-294/package-lock.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22.14.0
+          package-manager-cache: false
+      - name: Exercise the change, regression, restoration and setup controls
+        run: node --test engine/pilots/knolo-294/upgrade/gate.test.mjs
+      - name: Replay the incoming lock change or run the pinned example
+        uses: ./engine/pilots/knolo-294/upgrade
+        with:
+          baseline-lock: ${{ steps.previous.outcome == 'success' && 'previous' || 'engine' }}/pilots/knolo-294/package-lock.json
+          candidate-lock: ${{ steps.proposed.outcome == 'success' && 'proposed' || 'engine' }}/pilots/knolo-294/package-lock.json
+          example-if-unchanged: 'true'
+      - name: Keep the machine-readable result even if replay fails
+        if: ${{ !cancelled() && hashFiles('knolo-upgrade.json') != '' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: knolo-upgrade-${{ github.run_id }}-${{ github.run_attempt }}
+          path: knolo-upgrade.json
+          if-no-files-found: error
+          retention-days: 7

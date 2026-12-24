@@ -16,6 +16,29 @@ playbook excerpt and its receipt. The browser runs the original JavaScript reade
 over recorded local MCP replies. You can also try a small sanitized JSON reply.
 The offline page makes no network requests on its own.
 
+## Review the challenge entry
+
+[One-minute walkthrough and evidence](https://changeproof-replay.russet-spark-1861.chatgpt.site/review.html) · [Lane 3 submission](https://github.com/HiveForensics-AI/knolo-core/issues/294#issuecomment-7981575491)
+
+**Can a successful command damage the text?** The same V5 query exits 0 on
+three published CLI versions. At the edge of an emoji, one version emits a
+string that cannot survive a UTF-8 round trip. The other two keep the last
+complete character. [Replay the three release comparisons](regressions/README.md)
+to see the Unicode case, a Windows-style checkout and a shared mount configuration.
+These tests run independently of the seven playbook receipts.
+
+**Can this run on an upgrade?** [Use the composite action](upgrade/README.md)
+to compare the exact Knolo MCP versions in two npm lockfiles. It checks four
+dependent calls, writes JSON and distinguishes a regression from a setup error.
+[The workflow](../../.github/workflows/knolo-upgrade.yml) also runs a pinned
+example on this branch when the direct version is unchanged.
+
+**What happens in a host?** The [mcp2cli example](https://github.com/HiveForensics-AI/knolo-core/pull/3272)
+carries a partial search result across two protocol modes to recover the right
+refund rule. A separate [stdio test](https://github.com/HiveForensics-AI/knolo-core/pull/3268)
+checks text-only callers across consecutive UTF-8 page breaks. These are
+separate upstream proposals with their own reviews and CI.
+
 ## What changed in v3
 
 - **Check your own upgrade.** Compare sanitized MCP catalogs and calls locally,

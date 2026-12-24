@@ -1,0 +1,39 @@
+name: ChangeProof Knolo MCP upgrade
+description: Compare two locked Knolo MCP releases using one caller and one pinned V5 image.
+inputs:
+  baseline-lock:
+    description: npm lockfile in the trusted base checkout, relative to GITHUB_WORKSPACE.
+    required: true
+  candidate-lock:
+    description: npm lockfile in the proposed checkout, relative to GITHUB_WORKSPACE.
+    required: true
+  example-if-unchanged:
+    description: Compare the pilot candidate alias when the direct release has not changed.
+    default: 'false'
+outputs:
+  baseline:
+    description: Locked baseline version
+    value: ${{ steps.replay.outputs.baseline }}
+  candidate:
+    description: Locked candidate version
+    value: ${{ steps.replay.outputs.candidate }}
+  status:
+    description: pass, regression or error
+    value: ${{ steps.replay.outputs.status }}
+  exit-code:
+    description: '0 for pass, 1 for confirmed regression and 2 for setup or inconclusive results'
+    value: ${{ steps.replay.outputs.exit-code }}
+  report:
+    description: Relative path to the JSON report
+    value: ${{ steps.replay.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - name: Compare the two locked releases over stdio
+      id: replay
+      shell: bash
+      env:
+        BEFORE_LOCK: ${{ inputs.baseline-lock }}
+        AFTER_LOCK: ${{ inputs.candidate-lock }}
+        EXAMPLE: ${{ inputs.example-if-unchanged }}
+      run: node "$GITHUB_ACTION_PATH/main.mjs" "$BEFORE_LOCK" "$AFTER_LOCK" "$EXAMPLE"

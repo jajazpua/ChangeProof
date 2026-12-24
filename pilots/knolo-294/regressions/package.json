@@ -1,0 +1,26 @@
+{
+  "name": "changeproof-knolo-release-replays",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node releases.mjs"
+  },
+  "dependencies": {
+    "@knolo/core": "6.2.4",
+    "@knolo/exchange": "0.1.1",
+    "@knolo/mcp": "0.2.4",
+    "@knolo/tools": "0.2.2",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "cli-after": "npm:@knolo/cli@6.2.13",
+    "cli-before": "npm:@knolo/cli@6.2.11",
+    "cli-middle": "npm:@knolo/cli@6.2.12",
+    "mcp-after": "npm:@knolo/mcp@0.2.6",
+    "zod": "4.6.7"
+  }
+}

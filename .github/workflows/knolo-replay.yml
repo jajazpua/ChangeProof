@@ -38,6 +38,12 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Rebuild image, replay calls and check all evidence
         run: npm test
+      - name: Install the locked public versions for the release comparison
+        working-directory: pilots/knolo-294/regressions
+        run: npm ci --ignore-scripts --no-bin-links --no-audit --no-fund
+      - name: Check UTF-8 configuration, line endings and Unicode output on published releases
+        working-directory: pilots/knolo-294/regressions
+        run: npm test
       - name: Test the portable CI guard
         run: node --test ci-checks.test.mjs
       - name: Confirm the reader rejects the breaking sample and accepts the repair
