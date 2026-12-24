@@ -2,7 +2,7 @@
 
 **Yes.** A synthetic tool called `list_files` advertised an array of strings or null. Under MCP 2025-11-25 this made the whole `tools/list` result invalid, even though its neighbor `health` was valid. Under MCP 2026-07-28 the same declaration and sample list passed.
 
-**[Open the interactive report](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/mcp-output-compatibility)** · [HTML file for offline reading](report.html) · [Request a compatibility review](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/quote)
+**[Open the interactive report](https://changeproofapi.com/mcp-output-compatibility?utm_source=github)** · [HTML file for offline reading](report.html) · [Request a compatibility review](https://changeproofapi.com/quote?utm_source=github)
 
 ## Release decision
 

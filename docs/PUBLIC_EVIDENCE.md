@@ -1,6 +1,6 @@
 # Public evidence and technical case studies
 
-[← ChangeProof overview](../README.md) · **[Request the $49 compatibility review](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/quote)** · [See a sample report (PDF)](../demo/stripe-openapi-sample-report.pdf)
+[← ChangeProof overview](../README.md) · **[Request the $49 compatibility review](https://changeproofapi.com/quote?plan=professional&utm_source=github)** · [See a sample report (PDF)](../demo/stripe-openapi-sample-report.pdf)
 
 ChangeProof publishes inspectable MCP/OpenAPI compatibility research. **These are different kinds of evidence, not a list of paying customers, third-party certifications or production deployments.** A source-anchored audit, a synthetic test fixture and a ChangeProof-generated report answer different questions.
 
@@ -10,7 +10,7 @@ Version labels identify each recorded run or experimental build. Older reports a
 
 | Case | Evidence type | Main technical result | Scope |
 | --- | --- | --- | --- |
-| **[MCP output compatibility](../demo/mcp-output-compatibility/README.md)** | Synthetic regression inspired by Go SDK #1188 · Private GitHub Actions run | All 44 outcomes matched expectations. One nullable array declaration invalidated the older tool list. | [Interactive report](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/mcp-output-compatibility) · Static checks only. No live SDK or server tests. |
+| **[MCP output compatibility](../demo/mcp-output-compatibility/README.md)** | Synthetic regression inspired by Go SDK #1188 · Private GitHub Actions run | All 44 outcomes matched expectations. One nullable array declaration invalidated the older tool list. | [Interactive report](https://changeproofapi.com/mcp-output-compatibility?utm_source=github) · Static checks only. No live SDK or server tests. |
 | **[Postman response example](../demo/postman/README.md)** | Synthetic HTTP responses and an exported Postman collection | Newman accepted a string and rejected a missing field and an incorrect type at `details.state`. All three responses returned HTTP 200. | The public replay checks the collection on localhost. [Recorded results](../demo/postman/report.json) include the separate Python run. |
 | **[API Platform #8873](../pilots/api-platform-8873-comparison/README.md)** | Isolated schema checks and a separate Symfony/MCP regression test | The schema marks `id` as required. A call without it returned `-32603` in the [original run](https://github.com/jajazpua/ChangeProof/actions/runs/49457998946). | The candidate patch [passed all 18 tests on GitHub](https://github.com/jajazpua/ChangeProof/actions/runs/50249134960). The [comparison workflow](https://github.com/jajazpua/ChangeProof/actions/workflows/api-platform-8873-compare.yml) tests only the pinned MCP class. |
 | **[UniFi Network API — 10.4.57 → 11.0.97](../ChangeProof_UniFi_68_Validated_Pilot_Report.md)** | Existing ChangeProof engine + semantic review of supplied OpenAPI versions | Required switch-stack `members` → `units` representation change; related LAG and model changes | Static contract findings; client/runtime breakage not verified |
@@ -22,7 +22,7 @@ Version labels identify each recorded run or experimental build. Older reports a
 
 ## MCP output compatibility across two protocol versions
 
-[All 44 decisions](../demo/mcp-output-compatibility/README.md) · [Interactive report](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/mcp-output-compatibility) · [Go SDK #1188 discussion](https://github.com/modelcontextprotocol/go-sdk/issues/1188#issuecomment-7946568787)
+[All 44 decisions](../demo/mcp-output-compatibility/README.md) · [Interactive report](https://changeproofapi.com/mcp-output-compatibility?utm_source=github) · [Go SDK #1188 discussion](https://github.com/modelcontextprotocol/go-sdk/issues/1188#issuecomment-7946568787)
 
 A tool that returns a list can affect discovery of every other tool. We tested 22 synthetic cases against each of two MCP versions. Four cases worked under both versions, eight only under 2026-07-28, and ten under neither. Wrapping the array in an object passed both versions. Existing consumers of a raw array would need to handle that change.
 
@@ -65,7 +65,7 @@ The fixture makes compatibility *direction* explicit:
 
 Recorded results came from the existing ChangeProof V1.2.3 module; an independent script checks the fixture facts and witnesses. The publicly linked PR is a **submitted contribution**, not evidence of a merged upstream change or maintainer endorsement.
 
-**Independent reports:** A ShenYu contributor [reported 38 passing verifier checks](https://github.com/apache/shenyu/issues/7935#issuecomment-6623267476). Separately, the CodeRifts author [reported that the fixture exposed four errors in their checker, corrected in 8.8.2](https://github.com/apache/shenyu/issues/7935#issuecomment-6559753392). These reports concern the fixture and its verifier; they are not live integration tests, reruns of the private ChangeProof engine or customer testimonials.
+**Independent verification** — A ShenYu contributor [reported 38 passing verifier checks](https://github.com/apache/shenyu/issues/7935#issuecomment-6623267476) on the synthetic fixture. These checks did not exercise a live integration or rerun the private ChangeProof engine.
 
 ## Denkeeper — drift and safety-metadata controls
 
@@ -119,8 +119,8 @@ This table illustrates contract reasoning; it is **not** a measured production f
 
 ## Request a review
 
-For the **$49 pilot review**, provide two versions of one public or sanitized MCP/OpenAPI contract, select up to three operations or tools, and state the decision the report should support. Scope, price and delivery terms are confirmed before work starts; larger reviews are quoted separately.
+For the **$49 Professional review**, provide two versions of one public or sanitized MCP/OpenAPI contract, select up to three operations or tools, and state the decision the report should support. Scope, price and delivery terms are confirmed before work starts. Larger reviews are quoted separately.
 
-**[Request the $49 compatibility review](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/quote)** · [See a sample report (PDF)](../demo/stripe-openapi-sample-report.pdf) · [GitHub quote alternative](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) · [Request a focused free pilot](https://changeproof-agent-checks.russet-spark-1861.chatgpt.site/pilot)
+**[Request the $49 compatibility review](https://changeproofapi.com/quote?plan=professional&utm_source=github)** · [See a sample report (PDF)](../demo/stripe-openapi-sample-report.pdf) · [GitHub quote alternative](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) · [Request a focused free pilot](https://changeproofapi.com/pilot?utm_source=github)
 
 Paid work requires individual agreement on scope, delivery and price. No public unattended analysis endpoint or automated checkout is currently offered.

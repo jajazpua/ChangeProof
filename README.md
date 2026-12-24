@@ -4,7 +4,7 @@
 
 **Independent, evidence-backed contract reviews for API teams, AI-agent developers and MCP maintainers.**
 
-Compare two versions of a public or sanitized interface. Understand **what changed**, **which callers may be affected**, and **what to test before rollout** — with a reviewed, source-linked report instead of an opaque PASS/FAIL.
+Review one public or sanitized interface or compare two versions. Understand **what changed**, **which callers may be affected**, and **what to test before rollout** — with a reviewed, source-linked report instead of an opaque PASS/FAIL.
 
 > **Service today:** supervised contract analysis and manual review. No unattended hosted analysis API or automated checkout. Share only public or sanitized material; pricing and delivery terms are agreed before paid work.
 
@@ -18,7 +18,7 @@ Compare two versions of a public or sanitized interface. Understand **what chang
 | **Standard · $29** | One API operation or MCP tool across two versions | A comparison with a reproducible regression example |
 | **Professional · $49** | Up to three operations or tools in one contract across two versions | An HTML report with evidence, affected callers and prioritized checks |
 
-[Compare plans](https://changeproofapi.com/pricing?utm_source=github) · [Request a review](https://changeproofapi.com/quote?utm_source=github)
+[Compare plans and see what each review includes](https://changeproofapi.com/pricing?utm_source=github)
 
 ### Professional review
 
@@ -26,7 +26,7 @@ Preparing an API release or changing an MCP tool? Send **two versions of one Ope
 
 You get a short, evidence-linked report showing what changed, which callers may be affected, and what to test before rollout. The review is performed manually, with no GitHub account needed to request it on the website. This is a static contract review, not live testing or a guarantee of runtime compatibility.
 
-**[Request the $49 review](https://changeproofapi.com/quote?plan=professional&utm_source=github)** · [Request via GitHub](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) · [See a sample report (PDF)](demo/stripe-openapi-sample-report.pdf)
+**[Request the $49 review](https://changeproofapi.com/quote?plan=professional&utm_source=github)** · [See a sample report (PDF)](demo/stripe-openapi-sample-report.pdf)
 
 We confirm scope and timing before work starts. Larger reviews are quoted separately. A request does not charge you. Use only public or sanitized definitions.
 
@@ -91,12 +91,12 @@ We publish the inputs, reasoning and limitations available for each case. These 
 | **Scope** | A limited supervised assessment, subject to suitability and capacity. | Agreed deliverables, comparison boundaries and report format before work starts. |
 | **How to start** | **[Request a free pilot](https://changeproofapi.com/pilot?utm_source=github)** | **[Request a quote on our website](https://changeproofapi.com/quote?utm_source=github)** or [use GitHub](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) |
 
-**Need a price?** Describe the contract type, two versions (or public repository revisions), the change you are planning, and the question the review should answer. We will scope the work and agree a price and delivery terms manually. A quote request does not create an order or collect payment.
+**Unsure which plan fits?** Tell us what you want to check. We agree on scope, price and delivery before work starts. Requesting a quote is free.
 
 ## How it works
 
 1. **Tell us the decision.** For example: “Can existing clients safely adopt this OpenAPI update?” or “Will an old agent call the new MCP tool schema?”
-2. **Provide a BEFORE and AFTER definition.** Public or sanitized JSON/YAML, release links or revision identifiers are sufficient for initial scoping. No credentials or production access.
+2. **Share a public or sanitized definition.** Starter needs one version. For a comparison, include both versions. JSON/YAML, release links or revision identifiers are sufficient for initial scoping. No credentials or production access.
 3. **Confirm scope and price (if paid).** The review is performed under owner supervision; findings are checked before delivery.
 4. **Use the evidence.** Receive a scoped report and focused test recommendations. Validate actual application behavior with your own integration tests.
 
@@ -115,9 +115,5 @@ No. OpenAPI changes can suggest risks for generated clients, but generator-speci
 No. GitHub Issues are public. Share only public or sanitized material; do not post tokens, personal data, confidential API definitions or payment details.
 
 ---
-
-### Have an MCP or OpenAPI change to review?
-
-**[Get a scoped compatibility review & quote](https://changeproofapi.com/quote?utm_source=github)** · [GitHub quote alternative](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) · [Try a focused free pilot](https://changeproofapi.com/pilot?utm_source=github) · [Explore the technical evidence](docs/PUBLIC_EVIDENCE.md)
 
 <sub>ChangeProof is a proprietary, owner-operated analysis product. This repository publishes product information and selected evidence, not the private backend. SHA-256 values identify the exact supplied bytes, not their upstream authenticity.</sub>

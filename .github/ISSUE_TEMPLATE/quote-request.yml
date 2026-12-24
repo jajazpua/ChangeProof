@@ -6,9 +6,10 @@ body:
     attributes:
       value: |
         ## Request a quote — no checkout or payment on GitHub
-        The **$49 Professional review** covers one before/after comparison of one OpenAPI or
-        MCP contract and **up to three selected operations or tools**, subject to
-        confirmation before work starts. Larger reviews are quoted separately.
+        Choose a one-time [review plan](https://changeproofapi.com/pricing?utm_source=github) or ask for a custom quote.
+        Starter covers one version. Standard compares one operation or tool across two versions.
+        The **$49 Professional review** covers up to three selected operations or tools in one contract across two versions.
+        We confirm the scope before work starts. Larger reviews are quoted separately.
         This is a **public issue**. Share only public or sanitized contract information.
         Do not include credentials, private specifications, personal contact information,
         wallet keys, confidential endpoints, customer data, or payment details.
@@ -39,20 +40,22 @@ body:
   - type: input
     id: before-spec
     attributes:
-      label: "BEFORE contract (public or sanitized link)"
+      label: "BEFORE contract or single Starter version (public or sanitized link)"
       description: "Optional. Only link openly shareable JSON/YAML or a public repository revision."
       placeholder: "https://github.com/example/project/blob/old/spec.yaml"
   - type: input
     id: after-spec
     attributes:
       label: "AFTER contract (public or sanitized link)"
-      description: "Optional. Do not post private links."
+      description: "Optional. Leave blank for Starter. Do not post private links."
       placeholder: "https://github.com/example/project/blob/new/spec.yaml"
   - type: dropdown
     id: requested-scope
     attributes:
       label: "Expected scope"
       options:
+        - "$19 Starter review — one schema or operation in one version"
+        - "$29 Standard review — one API operation or MCP tool across two versions"
         - "$49 Professional review — one comparison, up to 3 operations/tools (subject to confirmation)"
         - "Several changes or definitions"
         - "Recurring checks (discovery only; no hosted service promised)"
@@ -62,8 +65,8 @@ body:
   - type: textarea
     id: selected-operations
     attributes:
-      label: "Operations or tool names to review"
-      description: "For the $49 Professional review, select up to three. Use HTTP method + path, operationId, or MCP tool name. If unsure, write 'Please help select the scope'."
+      label: "Schema, operations or tools to review"
+      description: "Name the schema, HTTP method and path, operationId or MCP tool. Choose one for Starter or Standard, and up to three for Professional. If unsure, write 'Please help select the scope'."
       placeholder: |
         POST /orders
         operationId: getOrder
