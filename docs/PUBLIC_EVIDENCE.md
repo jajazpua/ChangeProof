@@ -67,6 +67,33 @@ Recorded results came from the existing ChangeProof V1.2.3 module; an independen
 
 **Independent verification** — A ShenYu contributor [reported 38 passing verifier checks](https://github.com/apache/shenyu/issues/7935#issuecomment-6623267476) on the synthetic fixture. These checks did not exercise a live integration or rerun the private ChangeProof engine.
 
+### CodeRifts CLI
+
+**Four defects identified through independent use of ChangeProof regression fixtures.**
+
+A CodeRifts developer tested the public [ChangeProof MCP regression snapshots](https://github.com/jajazpua/ChangeProof/tree/11bb0c33d70e0211e5649c27566da7069c0f0824/pilots/shenyu-7935/snapshots) and reported four defects in CodeRifts CLI 8.8.1. The developer confirmed that all four were fixed in version 8.8.2.
+
+The fixture exposed both missed compatibility risks and unnecessary warnings.
+
+| Test scenario | CodeRifts 8.8.1 | CodeRifts 8.8.2 |
+|---|---|---|
+| Unsupported schema composition (`allOf` / `not`) | Incorrectly returned success | Reports `ANALYSIS_FAILED` with exit code 1 |
+| JSON key ordering | Incorrectly reported contract drift | Reports an unchanged definition |
+| Output enum expansion | Missed the new `paused` value | Flags the change for review because strict consumers may reject it |
+| Annotation-only change | Classified a `readOnlyHint` change as breaking | Reports the metadata change separately while preserving drift detection |
+
+**Why it matters**
+
+Compatibility checks need to distinguish changes that can break existing consumers from metadata changes, formatting differences and unsupported schema constructs. These regression cases helped an external developer improve that distinction in a released CLI.
+
+**Evidence and scope**
+
+CodeRifts published the CLI results and confirmed the fixes. ChangeProof supplied the synthetic regression inputs. The reported results cover the tested contract snapshots. ChangeProof did not independently rerun the CodeRifts CLI.
+
+The developer also documented a remaining wording issue involving an existing optional parameter becoming required.
+
+[Developer's public confirmation](https://github.com/apache/shenyu/issues/7935#issuecomment-6559753392) · [Original regression fixture](https://github.com/jajazpua/ChangeProof/tree/11bb0c33d70e0211e5649c27566da7069c0f0824/pilots/shenyu-7935) · [Technical findings](https://github.com/jajazpua/ChangeProof/blob/11bb0c33d70e0211e5649c27566da7069c0f0824/pilots/shenyu-7935/REPORT.md)
+
 ## Denkeeper — drift and safety-metadata controls
 
 [Fixture README](../pilots/denkeeper-583/README.md) · [Technical report](../pilots/denkeeper-583/REPORT.md) · [Upstream discussion](https://github.com/Temikus/denkeeper/issues/583)
