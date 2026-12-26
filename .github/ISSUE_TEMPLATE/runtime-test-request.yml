@@ -24,6 +24,18 @@ body:
       description: "Describe expected status, fields, types and other agreed assertions."
     validations:
       required: true
+  - type: textarea
+    id: retry_contract
+    attributes:
+      label: "Retry and idempotency details"
+      description: >-
+        For retry testing, include the key scope and lifetime, whether the original
+        response should be replayed, and what should happen if a key is reused with
+        changed input. Describe the expected committed effects and any authorized
+        way to verify them. Mention if pending operations or lost responses can be
+        reproduced in the test environment.
+    validations:
+      required: false
   - type: dropdown
     id: environment
     attributes:
