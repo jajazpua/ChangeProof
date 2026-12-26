@@ -8,6 +8,7 @@ on:
     paths:
       - .github/workflows/api-platform-8873-compare.yml
       - pilots/api-platform-8873-comparison/**
+      - pilots/api-platform-8873-expanded/**
 
 permissions:
   contents: read
@@ -191,7 +192,22 @@ jobs:
           set -euo pipefail
           python -B kit/pilots/api-platform-8873-comparison/scripts/summarize.py --reports reports
 
-      - name: Upload both JUnit reports and diagnostics after success or failure
+      - name: Test the expanded JUnit guard
+        run: |
+          set -euo pipefail
+          python -B -m unittest discover -s kit/pilots/api-platform-8873-expanded -p test_expanded.py -v \
+            2>&1 | tee reports/expanded-guard-tests.log
+
+      - name: Run four additional positive PHPUnit cases on each isolated copy
+        run: |
+          set -euo pipefail
+          python -B kit/pilots/api-platform-8873-expanded/expanded.py \
+            --workdir comparison-work --reports reports/expanded \
+            2>&1 | tee reports/expanded-execution.log
+          echo '### Additional MCP regressions' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Both copies passed all four additional cases. See `expanded/expanded-result.json` in the comparison artifact for assertion counts.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload historical and additional JUnit reports and diagnostics
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

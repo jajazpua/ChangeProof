@@ -50,6 +50,8 @@ Open [Actions → API Platform 8873 comparison](https://github.com/jajazpua/Chan
 
 The job restores the exact dependency lock from the original run, installs the packages once, then creates two isolated copies. It checks matching PHP environments, test source, package versions, file hashes and PHPUnit configuration. Only `ToolInputSchemaFactory.php` may change between the two copies. A successful comparison requires the precise baseline failure, 18 passing tests after the patch, and both existing JUnit checks. A setup failure, a different failure or skipped tests fail the comparison.
 
+After the historical comparison passes, the same job runs [four additional positive cases](../api-platform-8873-expanded/README.md) on each copy. Changes to those cases also trigger this workflow. The additional checks have their own JUnit files and `expanded/expanded-result.json`. They must pass for the job to succeed. The original 18-test results and the separate strict workflow keep their existing scope.
+
 Use the final Actions job status and its downloadable artifact for the result of each new run. The artifact includes `comparison-result.json`, both JUnit XML files, PHP logs, process exit codes and the restored lock. Artifacts are retained for 14 days.
 
 ## Verify the inputs offline
