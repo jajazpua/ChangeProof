@@ -26,6 +26,8 @@ These results cover the pinned MCP functional class in the Symfony test kernel. 
 
 ## Strict MCP check
 
+[Archived run 51880654040](https://github.com/jajazpua/ChangeProof/blob/a603e233ec46a104194fc557246ae415c166ff45/pilots/api-platform-8873-comparison/strict/hosted/51880654040/README.md) includes the JUnit reports, console logs and event streams for all three copies. The candidate passed all 18 tests with 173 assertions and no deprecations.
+
 The [strict workflow](../../.github/workflows/api-platform-8873-strict.yml) runs independently. The historical comparison above still scans all fixture directories and checks the original console output. The [strict bootstrap](strict/bootstrap.php) limits only Symfony's filter registration pass to the seven resources declared by `McpTest`, then restores the directories. This avoids registering deprecated `#[ApiFilter]` declarations on unrelated fixtures.
 
 All three runs start with cold copies of the same locked installation. The [guard](strict/guard.py) checks the method list, per-test assertion counts, JUnit results, resource scan, logs, events and actual process exits.
