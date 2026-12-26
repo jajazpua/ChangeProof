@@ -26,7 +26,15 @@ The [synthetic example](../demo/postman/README.md) checks GET /health on localho
 
 [Collection](../demo/postman/ChangeProof.postman_collection.json) · [JSON results](../demo/postman/report.json) · [HTML report](../demo/postman/report.html) · [Successful GitHub Actions run](https://github.com/jajazpua/ChangeProof/actions/runs/50249937849)
 
-The public demonstration is synthetic, not a live customer engagement. The private engine is not distributed here.
+## Retry and idempotency checks
+
+Can a retry after a timeout create a second booking? We agree on key scope, expiry, the expected response and a way to count committed changes. With authorized readback we can check whether the service held inventory or queued an event twice. When only the response is visible, we report the underlying effects as unverified.
+
+The [pickup reservation example](../demo/pickup-retries/README.md) covers creation, release and an audit read. Its 13 scenarios include lost acknowledgements, conflicting requests, pending work, expiry and late retries after cancellation. Four deliberately faulty variants test whether the checks detect the expected discrepancies.
+
+[Explore retry testing](https://changeproofapi.com/retry-testing) · [Postman collection](../demo/pickup-retries/postman/ChangeProof_Pickup_Retries.postman_collection.json) · [GitHub Actions and reports](https://github.com/jajazpua/ChangeProof/actions/workflows/pickup-retries.yml)
+
+Both demonstrations use synthetic data. The private engine stays outside this repository.
 
 ## Request a quote
 

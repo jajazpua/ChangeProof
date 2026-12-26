@@ -1,0 +1,21 @@
+{
+  "name": "changeproof-reservation-retry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic HTTP regression for retryable pickup reservations",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node src/run.mjs",
+    "serve": "node src/serve.mjs",
+    "build": "node src/collection.mjs",
+    "unit": "node --test tests/fixture.test.mjs tests/plan.test.mjs",
+    "verify": "node src/run.mjs --verify",
+    "report": "node src/report.mjs"
+  },
+  "devDependencies": {
+    "newman": "6.2.3",
+    "sax": "1.4.1"
+  }
+}

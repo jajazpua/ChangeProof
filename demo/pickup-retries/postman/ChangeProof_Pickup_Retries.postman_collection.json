@@ -1,0 +1,3247 @@
+{
+  "info": {
+    "name": "ChangeProof | Pickup retries 1.0",
+    "description": "Synthetic local HTTP checks. Run npm run serve from the accompanying kit. Use No environment and Collection Runner in order, without redirects. Run a full folder or the full collection. No keys, accounts or payments are required.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "protocolProfileBehavior": {
+    "followRedirects": false
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "  const spec = JSON.parse(pm.variables.get('cpExpected'));",
+          "  const test = (id, fn) => pm.test(id, fn);",
+          "  const getHeader = name => pm.response.headers.get(name) ?? null;",
+          "  test('status', () => pm.expect(pm.response.code).to.equal(spec.code));",
+          "  test('media', () => pm.expect(getHeader('Content-Type').split(';')[0].trim().toLowerCase()).to.equal('application/json'));",
+          "  let actual;",
+          "  test('json', () => { actual = pm.response.json(); pm.expect(actual).to.be.an('object'); });",
+          "  test('headers', () => {",
+          "    pm.expect(getHeader('X-Replayed'), 'X-Replayed').to.equal(spec.replay === undefined ? null : String(spec.replay));",
+          "    pm.expect(getHeader('Retry-After'), 'Retry-After').to.equal(spec.wait ?? null);",
+          "  });",
+          "  if (pm.request.method === 'GET') {",
+          "    test('shape', () => pm.expect(Object.keys(actual).sort()).to.eql(['bookings','events','heldUnits']));",
+          "    test('bookings', () => pm.expect(actual.bookings).to.eql(spec.body.bookings));",
+          "    test('units', () => pm.expect(actual.heldUnits).to.equal(spec.body.heldUnits));",
+          "    test('events', () => pm.expect(actual.events).to.eql(spec.body.events));",
+          "  } else {",
+          "    test('body', () => pm.expect(actual).to.eql(spec.body));",
+          "  }"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "CP01 | Reordered fields",
+      "description": "Changing JSON field order must keep P1, two units and one event.",
+      "item": [
+        {
+          "name": "CP01.01 Hold",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpRunA', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 201. Changing JSON field order must keep P1, two units and one event.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP01.02 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"}],\\\"heldUnits\\\":2,\\\"events\\\":[\\\"held:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 200. Changing JSON field order must keep P1, two units and one event."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP01.03 Recover original",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":true}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 201. Changing JSON field order must keep P1, two units and one event.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"units\":2,\"slot\":\"AM\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP01.04 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"}],\\\"heldUnits\\\":2,\\\"events\\\":[\\\"held:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 200. Changing JSON field order must keep P1, two units and one event."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP02 | Changed quantity",
+      "description": "Reject three units on a key used for two. The original result stays available.",
+      "item": [
+        {
+          "name": "CP02.01 Hold",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpRunA', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 201. Reject three units on a key used for two. The original result stays available.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP02.02 Change units",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":409,\\\"body\\\":{\\\"error\\\":\\\"key_reused\\\"}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 409. Reject three units on a key used for two. The original result stays available.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":3}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP02.03 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"}],\\\"heldUnits\\\":2,\\\"events\\\":[\\\"held:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 200. Reject three units on a key used for two. The original result stays available."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP02.04 Recover original",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":true}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "2",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 2. Expect HTTP 201. Reject three units on a key used for two. The original result stays available.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP02.05 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"}],\\\"heldUnits\\\":2,\\\"events\\\":[\\\"held:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "2",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 2. Expect HTTP 200. Reject three units on a key used for two. The original result stays available."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP03 | Missing key",
+      "description": "An unkeyed write must leave the booking list, balance and event queue empty.",
+      "item": [
+        {
+          "name": "CP03.01 Omit key",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpRunA', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":400,\\\"body\\\":{\\\"error\\\":\\\"key_required\\\"}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 400. An unkeyed write must leave the booking list, balance and event queue empty.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP03.02 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[],\\\"heldUnits\\\":0,\\\"events\\\":[]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 200. An unkeyed write must leave the booking list, balance and event queue empty."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP04 | Correction after rejection",
+      "description": "A string in the quantity field is rejected. Correcting it must allow the first commit.",
+      "item": [
+        {
+          "name": "CP04.01 String units",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpRunA', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":422,\\\"body\\\":{\\\"error\\\":\\\"invalid_input\\\"}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 422. A string in the quantity field is rejected. Correcting it must allow the first commit.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":\"2\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP04.02 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[],\\\"heldUnits\\\":0,\\\"events\\\":[]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 200. A string in the quantity field is rejected. Correcting it must allow the first commit."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP04.03 Correct input",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 201. A string in the quantity field is rejected. Correcting it must allow the first commit.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP04.04 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"}],\\\"heldUnits\\\":2,\\\"events\\\":[\\\"held:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 200. A string in the quantity field is rejected. Correcting it must allow the first commit."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP05 | Failure before commit",
+      "description": "A simulated 503 leaves no effect. The next attempt is a new write.",
+      "item": [
+        {
+          "name": "CP05.01 Fail before write",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpRunA', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":503,\\\"body\\\":{\\\"error\\\":\\\"try_again\\\"}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Fault",
+                "value": "before",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 503. A simulated 503 leaves no effect. The next attempt is a new write.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP05.02 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[],\\\"heldUnits\\\":0,\\\"events\\\":[]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 200. A simulated 503 leaves no effect. The next attempt is a new write."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP05.03 Retry after 503",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 201. A simulated 503 leaves no effect. The next attempt is a new write.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP05.04 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"}],\\\"heldUnits\\\":2,\\\"events\\\":[\\\"held:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 200. A simulated 503 leaves no effect. The next attempt is a new write."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP06 | Lost acknowledgement",
+      "description": "A simulated 504 follows a successful write. Recovery must return P1 and leave one event.",
+      "item": [
+        {
+          "name": "CP06.01 Mask success",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpRunA', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":504,\\\"body\\\":{\\\"error\\\":\\\"outcome_unknown\\\"}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Fault",
+                "value": "after",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 504. A simulated 504 follows a successful write. Recovery must return P1 and leave one event.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP06.02 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"}],\\\"heldUnits\\\":2,\\\"events\\\":[\\\"held:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 200. A simulated 504 follows a successful write. Recovery must return P1 and leave one event."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP06.03 Recover original",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":true}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 201. A simulated 504 follows a successful write. Recovery must return P1 and leave one event.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP06.04 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"}],\\\"heldUnits\\\":2,\\\"events\\\":[\\\"held:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 200. A simulated 504 follows a successful write. Recovery must return P1 and leave one event."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP07 | Pending operation",
+      "description": "A retry must get a one-second wait. Changing the pending slot must fail. One booking commits.",
+      "item": [
+        {
+          "name": "CP07.01 Defer commit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpRunA', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":202,\\\"body\\\":{\\\"status\\\":\\\"pending\\\"}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Fault",
+                "value": "defer",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 202. A retry must get a one-second wait. Changing the pending slot must fail. One booking commits.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP07.02 Retry while pending",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":409,\\\"body\\\":{\\\"error\\\":\\\"in_progress\\\"},\\\"wait\\\":\\\"1\\\"}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 409. A retry must get a one-second wait. Changing the pending slot must fail. One booking commits.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP07.03 Switch pending slot",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":409,\\\"body\\\":{\\\"error\\\":\\\"key_reused\\\"}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 409. A retry must get a one-second wait. Changing the pending slot must fail. One booking commits.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"PM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP07.04 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[],\\\"heldUnits\\\":0,\\\"events\\\":[]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 200. A retry must get a one-second wait. Changing the pending slot must fail. One booking commits."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP07.05 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"}],\\\"heldUnits\\\":2,\\\"events\\\":[\\\"held:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "2",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 2. Expect HTTP 200. A retry must get a one-second wait. Changing the pending slot must fail. One booking commits."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP07.06 Recover original",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":true}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "2",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 2. Expect HTTP 201. A retry must get a one-second wait. Changing the pending slot must fail. One booking commits.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP07.07 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"}],\\\"heldUnits\\\":2,\\\"events\\\":[\\\"held:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "2",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 2. Expect HTTP 200. A retry must get a one-second wait. Changing the pending slot must fail. One booking commits."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP08 | Fixed replay window",
+      "description": "A replay at 59 seconds must not extend the window. At 60 seconds the key is closed.",
+      "item": [
+        {
+          "name": "CP08.01 Hold",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpRunA', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 201. A replay at 59 seconds must not extend the window. At 60 seconds the key is closed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP08.02 Recover original",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":true}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "59",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 59. Expect HTTP 201. A replay at 59 seconds must not extend the window. At 60 seconds the key is closed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP08.03 At expiry",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":410,\\\"body\\\":{\\\"error\\\":\\\"key_expired\\\"}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "60",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 60. Expect HTTP 410. A replay at 59 seconds must not extend the window. At 60 seconds the key is closed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP08.04 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"}],\\\"heldUnits\\\":2,\\\"events\\\":[\\\"held:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "60",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 60. Expect HTTP 200. A replay at 59 seconds must not extend the window. At 60 seconds the key is closed."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP09 | Repeated release",
+      "description": "Replay the release and reject a new cancellation. Only one release event may appear.",
+      "item": [
+        {
+          "name": "CP09.01 Hold",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpRunA', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 201. Replay the release and reject a new cancellation. Only one release event may appear.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP09.02 Release",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"released\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups/P1/release",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "drop-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 200. Replay the release and reject a new cancellation. Only one release event may appear.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP09.03 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"released\\\"}],\\\"heldUnits\\\":0,\\\"events\\\":[\\\"held:P1\\\",\\\"released:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 200. Replay the release and reject a new cancellation. Only one release event may appear."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP09.04 Recover release",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"released\\\"},\\\"replay\\\":true}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups/P1/release",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "2",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "drop-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 2. Expect HTTP 200. Replay the release and reject a new cancellation. Only one release event may appear.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP09.05 Try a fresh key",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":409,\\\"body\\\":{\\\"error\\\":\\\"already_released\\\"}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups/P1/release",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "3",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "drop-b",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 3. Expect HTTP 409. Replay the release and reject a new cancellation. Only one release event may appear.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP09.06 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"released\\\"}],\\\"heldUnits\\\":0,\\\"events\\\":[\\\"held:P1\\\",\\\"released:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "3",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 3. Expect HTTP 200. Replay the release and reject a new cancellation. Only one release event may appear."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP10 | Late retry after release",
+      "description": "Return the original creation response while keeping the booking closed.",
+      "item": [
+        {
+          "name": "CP10.01 Hold",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpRunA', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 201. Return the original creation response while keeping the booking closed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP10.02 Same key on release",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"released\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups/P1/release",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 200. Return the original creation response while keeping the booking closed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP10.03 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"released\\\"}],\\\"heldUnits\\\":0,\\\"events\\\":[\\\"held:P1\\\",\\\"released:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 200. Return the original creation response while keeping the booking closed."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP10.04 Recover original",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":true}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "2",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 2. Expect HTTP 201. Return the original creation response while keeping the booking closed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP10.05 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"released\\\"}],\\\"heldUnits\\\":0,\\\"events\\\":[\\\"held:P1\\\",\\\"released:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "2",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 2. Expect HTTP 200. Return the original creation response while keeping the booking closed."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP11 | Two independent requests",
+      "description": "Two keys with identical input must create separate bookings. Replaying the first still returns P1.",
+      "item": [
+        {
+          "name": "CP11.01 Hold",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpRunA', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 201. Two keys with identical input must create separate bookings. Replaying the first still returns P1.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP11.02 New intent",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P2\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-b",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 201. Two keys with identical input must create separate bookings. Replaying the first still returns P1.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP11.03 Recover original",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":true}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "2",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 2. Expect HTTP 201. Two keys with identical input must create separate bookings. Replaying the first still returns P1.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP11.04 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},{\\\"id\\\":\\\"P2\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"}],\\\"heldUnits\\\":4,\\\"events\\\":[\\\"held:P1\\\",\\\"held:P2\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "2",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 2. Expect HTTP 200. Two keys with identical input must create separate bookings. Replaying the first still returns P1."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP12 | Independent workspaces",
+      "description": "Two lab workspaces reuse a key with different slots. Each retains its own result and queue.",
+      "item": [
+        {
+          "name": "CP12.01 Hold",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpRunA', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 201. Two lab workspaces reuse a key with different slots. Each retains its own result and queue.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP12.02 Other workspace",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpRunB', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"PM\\\",\\\"units\\\":3,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunB}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 201. Two lab workspaces reuse a key with different slots. Each retains its own result and queue.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"PM\",\"units\":3}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP12.03 Recover original",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":true}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 201. Two lab workspaces reuse a key with different slots. Each retains its own result and queue.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP12.04 Recover other workspace",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"PM\\\",\\\"units\\\":3,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":true}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunB}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 201. Two lab workspaces reuse a key with different slots. Each retains its own result and queue.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"PM\",\"units\":3}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP12.05 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"}],\\\"heldUnits\\\":2,\\\"events\\\":[\\\"held:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 200. Two lab workspaces reuse a key with different slots. Each retains its own result and queue."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP12.06 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"PM\\\",\\\"units\\\":3,\\\"state\\\":\\\"held\\\"}],\\\"heldUnits\\\":3,\\\"events\\\":[\\\"held:P1\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunB}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 200. Two lab workspaces reuse a key with different slots. Each retains its own result and queue."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP13 | Release by target",
+      "description": "A shared release key must work once for each target and return the correct booking.",
+      "item": [
+        {
+          "name": "CP13.01 Hold",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpRunA', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "0",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 0. Expect HTTP 201. A shared release key must work once for each target and return the correct booking.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP13.02 Second hold",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":201,\\\"body\\\":{\\\"id\\\":\\\"P2\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"held\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "1",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "pick-b",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 1. Expect HTTP 201. A shared release key must work once for each target and return the correct booking.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"slot\":\"AM\",\"units\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP13.03 Release first",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"released\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups/P1/release",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "2",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "drop-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 2. Expect HTTP 200. A shared release key must work once for each target and return the correct booking.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP13.04 Release second",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"id\\\":\\\"P2\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"released\\\"},\\\"replay\\\":false}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups/P2/release",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "3",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "drop-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 3. Expect HTTP 200. A shared release key must work once for each target and return the correct booking.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP13.05 Recover first release",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"released\\\"},\\\"replay\\\":true}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://127.0.0.1:18765/v1/pickups/P1/release",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "4",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "drop-a",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 4. Expect HTTP 200. A shared release key must work once for each target and return the correct booking.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "CP13.06 Read audit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('cpExpected', \"{\\\"code\\\":200,\\\"body\\\":{\\\"bookings\\\":[{\\\"id\\\":\\\"P1\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"released\\\"},{\\\"id\\\":\\\"P2\\\",\\\"slot\\\":\\\"AM\\\",\\\"units\\\":2,\\\"state\\\":\\\"released\\\"}],\\\"heldUnits\\\":0,\\\"events\\\":[\\\"held:P1\\\",\\\"held:P2\\\",\\\"released:P1\\\",\\\"released:P2\\\"]}}\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:18765/v1/audit",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Run",
+                "value": "{{cpRunA}}",
+                "type": "text"
+              },
+              {
+                "key": "X-Lab-Tick",
+                "value": "4",
+                "type": "text"
+              }
+            ],
+            "description": "Virtual second 4. Expect HTTP 200. A shared release key must work once for each target and return the correct booking."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    }
+  ]
+}
