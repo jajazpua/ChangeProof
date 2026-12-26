@@ -1,7 +1,6 @@
 """Independent acceptance rules for the scoped MCP test, never for archived logs."""
 from __future__ import annotations
 
-from collections import Counter
 from pathlib import Path
 import re
 import sys
@@ -57,7 +56,7 @@ def validate_console(variant: str, text: str, exit_code: int) -> None:
     # Keep all diagnostics. Only the checkout prefix, PHP patch, timing and memory vary.
     header = re.match(
         r"PHPUnit 11\.5\.53 by Sebastian Bergmann and contributors\.\n\n"
-        r"Runtime: +PHP 8\.3\.\d+\nConfiguration: (/[^\n]+)/phpunit\.xml\.dist\n\n"
+        r"Runtime: +PHP 8\.3\.\d+\nConfiguration: (/[^\n]+)/phpunit\.strict\.xml\n\n"
         r"([.DF]{18}) +18 / 18 \(100%\)\n\nTime: \d+:\d+\.\d+, Memory: \d+\.\d+ MB\n\n",
         text,
     )
@@ -105,44 +104,37 @@ OK, but there were issues!
 Tests: 18, Assertions: 173, Deprecations: 1.""", "Expected only the AgentApi control")
 
 
-# The pinned phpunit.xml.dist filters indirect events from its console. Inspect the
-# raw event stream too, allowing at most these four existing Symfony occurrences.
-INDIRECT = {
-    ("vendor/symfony/property-info/Type.php:14",
-     r'Since symfony/property-info 7.3: The "Symfony\Component\PropertyInfo\Type" class is deprecated. '
-     r'Use "Symfony\Component\TypeInfo\Type" class from "symfony/type-info" instead.'): 1,
-    ("vendor/symfony/framework-bundle/DependencyInjection/Configuration.php:1349",
-     'Since symfony/framework-bundle 7.3: Not setting the "framework.property_info.with_constructor_extractor" '
-     'option explicitly is deprecated because its default value will change in version 8.0.'): 2,
-    ("vendor/symfony/framework-bundle/DependencyInjection/FrameworkExtension.php:1099",
-     'Since symfony/framework-bundle 7.3: Not setting the "framework.profiler.collect_serializer_data" '
-     'config option to "true" is deprecated.'): 1,
-}
-
-
 def validate_events(variant: str, text: str, root: Path, methods: list[str]) -> int:
+    """Check the independent PHPUnit event stream, including suppressed diagnostics."""
     lines = text.splitlines()
-    require(lines and lines[-1] == f"PHPUnit Finished (Shell Exit Code: {EXIT[variant]})",
-            "Missing or truncated PHPUnit events")
-    finished = [s for s in lines if s.startswith("Test Finished (")]
-    require(finished == [f"Test Finished ({TEST_CLASS}::{m})" for m in methods],
-            "Event stream does not cover all tests in order")
-    seen = Counter()
-    controls = 0
-    for i, line in enumerate(lines):
-        if not line.startswith("Test Triggered ") or "Deprecation" not in line:
-            continue
-        trigger, _, location = line.partition(") in " + str(root) + "/")
-        require(i + 1 < len(lines) and location, "Malformed deprecation event")
-        event = (location, lines[i + 1])
-        expected = f"Test Triggered Deprecation ({TEST_CLASS}::testBasicProvider, issue triggered by "
-        if event == (COMPILER, CONTROL):
-            require(trigger == expected + "first-party code calling into third-party code, suppressed using operator",
-                    "Unexpected control source")
-            controls += 1
-        else:
-            seen[event] += 1
-            require(trigger == expected + "third-party code, suppressed using operator"
-                    and seen[event] <= INDIRECT.get(event, 0), f"Unexpected deprecation: {event}")
-    require(controls == int(variant == "control"), "Wrong number of control events")
-    return sum(seen.values())
+    require(variant in EXIT and lines and re.fullmatch(
+        r"PHPUnit Started \(PHPUnit 11\.5\.53 using PHP 8\.3\.\d+ \(cli\) on Linux\)", lines[0])
+        and lines[-1] == f"PHPUnit Finished (Shell Exit Code: {EXIT[variant]})",
+        "Missing or truncated PHPUnit events")
+
+    # Require all test outcomes in JUnit order, including the sole expected failure.
+    expected = ["Test Runner Execution Started (18 tests)"]
+    for method in methods:
+        name = f"{TEST_CLASS}::{method}"
+        outcome = "Failed" if variant == "baseline" and method == TARGET else "Passed"
+        expected.extend([f"Test Prepared ({name})", f"Test {outcome} ({name})", f"Test Finished ({name})"])
+    expected.append("Test Runner Execution Finished")
+    markers = ("Test Runner Execution ", "Test Prepared ", "Test Passed ", "Test Failed ", "Test Finished ")
+    require([s for s in lines if s.startswith(markers)] == expected,
+            "Event stream does not match the expected test outcomes")
+
+    # No dependency exceptions. Compare both the exact origin and the diagnostic text.
+    issues = [(s, lines[i + 1]) for i, s in enumerate(lines[:-1])
+              if s.startswith(("Test Triggered ", "Test Runner Triggered "))]
+    indirect = sum("issue triggered by third-party code" in header for header, _ in issues)
+    require(indirect == 0, f"Found {indirect} indirect diagnostics in {variant}, expected zero")
+    allowed = []
+    if variant == "baseline":
+        allowed = [(f"Test Triggered PHP Warning ({TEST_CLASS}::{TARGET}) in {root}/tests/Fixtures/"
+                    "TestBundle/ApiResource/McpToolWithUriVariables.php:38", 'Undefined array key "id"')]
+    elif variant == "control":
+        allowed = [(f"Test Triggered Deprecation ({TEST_CLASS}::testBasicProvider, issue triggered by "
+                    f"first-party code calling into third-party code, suppressed using operator) in {root}/{COMPILER}",
+                    CONTROL)]
+    require(issues == allowed, f"Unexpected or missing diagnostics in {variant}: {issues}")
+    return indirect

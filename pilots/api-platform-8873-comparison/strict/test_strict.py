@@ -31,12 +31,13 @@ def synthetic_console(variant):
     # Build short test inputs in memory. Never write to the archived evidence.
     if variant == "baseline":
         original = (KIT / "hosted/baseline-phpunit.log").read_text(encoding="utf-8")
-        return original.replace("D...........F.....", "............F.....").replace(
+        return original.replace("phpunit.xml.dist", "phpunit.strict.xml").replace(
+            "D...........F.....", "............F.....").replace(
             ", Deprecations: 15.", ".")
     progress = "D" if variant == "control" else "."
     header = (
         "PHPUnit 11.5.53 by Sebastian Bergmann and contributors.\n\n"
-        "Runtime:       PHP 8.3.37\nConfiguration: /work/core/phpunit.xml.dist\n\n"
+        "Runtime:       PHP 8.3.37\nConfiguration: /work/core/phpunit.strict.xml\n\n"
         f"{progress}{'.' * 17}{' ' * 48}18 / 18 (100%)\n\n"
         "Time: 00:02.617, Memory: 97.00 MB\n\n"
     )
@@ -137,7 +138,8 @@ class ConsoleTests(unittest.TestCase):
                 validate_console(variant, synthetic_console(variant), 1 - code)
 
     def test_pinned_runner_and_runtime(self):
-        for old, new in (("11.5.53", "11.5.54"), ("8.3.37", "8.4.1")):
+        for old, new in (("11.5.53", "11.5.54"), ("8.3.37", "8.4.1"),
+                         ("phpunit.strict.xml", "phpunit.xml.dist")):
             with self.subTest(new=new), self.assertRaises(ValueError):
                 validate_console("fixed", synthetic_console("fixed").replace(old, new), 0)
 
@@ -178,39 +180,95 @@ class EventTests(unittest.TestCase):
     test_class = r"ApiPlatform\Tests\Functional\McpTest"
 
     def stream(self, variant):
-        prefix = f"Test Triggered Deprecation ({self.test_class}::testBasicProvider, issue triggered by "
-        third = f"third-party code, suppressed using operator) in {self.root}/"
-        text = (prefix + third + "vendor/symfony/property-info/Type.php:14\n"
-                r'Since symfony/property-info 7.3: The "Symfony\Component\PropertyInfo\Type" class is '
-                r'deprecated. Use "Symfony\Component\TypeInfo\Type" class from "symfony/type-info" instead.'
-                "\n")
-        if variant == "control":
-            message = next(s for s in synthetic_console(variant).splitlines() if s.startswith("Since "))
-            text += (prefix + "first-party code calling into " + third +
-                     "src/Symfony/Bundle/DependencyInjection/Compiler/AttributeFilterPass.php:60\n"
-                     + message + "\n")
-        text += "".join(f"Test Finished ({self.test_class}::{m})\n" for m in self.methods)
-        return text + f"PHPUnit Finished (Shell Exit Code: {EXITS[variant]})\n"
+        text = ("PHPUnit Started (PHPUnit 11.5.53 using PHP 8.3.38 (cli) on Linux)\n"
+                "Test Runner Execution Started (18 tests)\n")
+        for method in self.methods:
+            name = f"{self.test_class}::{method}"
+            text += f"Test Prepared ({name})\n"
+            if variant == "control" and method == "testBasicProvider":
+                message = next(s for s in synthetic_console(variant).splitlines() if s.startswith("Since "))
+                text += (f"Test Triggered Deprecation ({name}, issue triggered by first-party code "
+                         f"calling into third-party code, suppressed using operator) in {self.root}/"
+                         "src/Symfony/Bundle/DependencyInjection/Compiler/AttributeFilterPass.php:60\n"
+                         + message + "\n")
+            if variant == "baseline" and method == TARGET:
+                text += (f"Test Triggered PHP Warning ({name}) in {self.root}/tests/Fixtures/"
+                         'TestBundle/ApiResource/McpToolWithUriVariables.php:38\nUndefined array key "id"\n'
+                         f"Test Failed ({name})\nFailed asserting that -32603 is identical to -32602.\n")
+            else:
+                text += f"Test Passed ({name})\n"
+            text += f"Test Finished ({name})\n"
+        return text + f"Test Runner Execution Finished\nPHPUnit Finished (Shell Exit Code: {EXITS[variant]})\n"
 
-    def test_known_symfony_event_and_control_counted_separately(self):
+    def test_zero_indirect_events_in_every_copy(self):
         for variant in EXITS:
             with self.subTest(variant=variant):
-                self.assertEqual(validate_events(variant, self.stream(variant), self.root, self.methods), 1)
+                self.assertEqual(validate_events(variant, self.stream(variant), self.root, self.methods), 0)
 
-    def test_unexpected_or_truncated_events(self):
-        fixed, control = self.stream("fixed"), self.stream("control")
-        indirect = fixed.split("Test Finished", 1)[0]
+    def reject_extra(self, variant, extra):
+        anchor = f"Test Prepared ({self.test_class}::testBasicProvider)\n"
+        stream = self.stream(variant).replace(anchor, anchor + extra)
+        with self.assertRaises(ValueError):
+            validate_events(variant, stream, self.root, self.methods)
+
+    def test_every_former_symfony_event_now_fails_individually(self):
+        prefix = (f"Test Triggered Deprecation ({self.test_class}::testBasicProvider, issue triggered by "
+                  f"third-party code, suppressed using operator) in {self.root}/vendor/symfony/")
+        old_type = (prefix + "property-info/Type.php:14\n"
+                    r'Since symfony/property-info 7.3: The "Symfony\Component\PropertyInfo\Type" class is '
+                    r'deprecated. Use "Symfony\Component\TypeInfo\Type" class from "symfony/type-info" instead.'
+                    "\n")
+        ctor = (prefix + "framework-bundle/DependencyInjection/Configuration.php:1349\n"
+                'Since symfony/framework-bundle 7.3: Not setting the "framework.property_info.with_constructor_extractor" '
+                'option explicitly is deprecated because its default value will change in version 8.0.\n')
+        profiler = (prefix + "framework-bundle/DependencyInjection/FrameworkExtension.php:1099\n"
+                    'Since symfony/framework-bundle 7.3: Not setting the "framework.profiler.collect_serializer_data" '
+                    'config option to "true" is deprecated.\n')
+        for variant in EXITS:
+            for extra in (old_type, ctor, ctor * 2, profiler, old_type + ctor + profiler + ctor):
+                with self.subTest(variant=variant, extra=extra):
+                    self.reject_extra(variant, extra)
+
+    def test_other_diagnostics_cannot_hide_behind_expected_exit_codes(self):
+        for variant in EXITS:
+            for kind in ("Test Triggered PHP Deprecation", "Test Triggered PHPUnit Deprecation",
+                         "Test Runner Triggered Deprecation", "Test Triggered PHP Warning",
+                         "Test Triggered Deprecation"):
+                with self.subTest(variant=variant, kind=kind):
+                    self.reject_extra(variant, f"{kind} (unexpected)\nNew diagnostic\n")
+
+    def test_exact_control_and_baseline_only(self):
+        control = self.stream("control")
+        start = control.index("Test Triggered Deprecation")
+        event = control[start:control.index("Test Passed", start)]
+        self.reject_extra("control", event)
+        self.reject_extra("fixed", event)
+        self.reject_extra("baseline", event)
         for variant, stream in (
-            ("fixed", indirect + fixed),
-            ("fixed", fixed.replace("Type.php:14", "Other.php:14")),
-            ("fixed", fixed.replace("by third-party", "by first-party")),
             ("control", control.replace("AgentApi", "DummyDate")),
+            ("control", control.replace("AttributeFilterPass.php:60", "Other.php:60")),
+            ("control", control.replace("first-party code calling into ", "")),
+            ("control", control.replace(event, "")),
+            ("baseline", self.stream("baseline").replace('key "id"', 'key "other"')),
             ("control", self.stream("baseline")),
-            ("fixed", fixed.split("PHPUnit Finished", 1)[0]),
-            ("fixed", fixed.replace(f"Test Finished ({self.test_class}::{TARGET})\n", "")),
         ):
-            with self.subTest(variant=variant, length=len(stream)), self.assertRaises(ValueError):
+            with self.subTest(variant=variant), self.assertRaises(ValueError):
                 validate_events(variant, stream, self.root, self.methods)
+
+    def test_incomplete_or_inconsistent_event_streams(self):
+        fixed = self.stream("fixed")
+        for stream in (
+            fixed.split("\n", 1)[1],
+            fixed.split("PHPUnit Finished", 1)[0],
+            fixed.replace("Test Runner Execution Started (18 tests)", ""),
+            fixed.replace(f"Test Prepared ({self.test_class}::{TARGET})\n", ""),
+            fixed.replace(f"Test Finished ({self.test_class}::{TARGET})\n", ""),
+            fixed.replace("Test Passed", "Test Failed", 1),
+            fixed.replace("Shell Exit Code: 0", "Shell Exit Code: 1"),
+            fixed + fixed,
+        ):
+            with self.subTest(length=len(stream)), self.assertRaises(ValueError):
+                validate_events("fixed", stream, self.root, self.methods)
 
 
 if __name__ == "__main__":

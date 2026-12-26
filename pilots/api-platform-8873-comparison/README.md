@@ -36,9 +36,11 @@ All three runs start with cold copies of the same locked installation. The [guar
 | Candidate | 173 assertions, no failures, warnings or reported deprecations | 0 |
 | Candidate plus `AgentApi` | 173 assertions, all tests pass but exactly one known deprecation must fail the process | 1 |
 
-The strict runs use `--ignore-baseline` and `--fail-on-deprecation`. PHPUnit still excludes indirect dependency events from the console. The guard checks the raw event log separately and permits at most four known Symfony occurrences, matching their messages, origins and counts. A new deprecation or an extra occurrence fails the job.
+The strict check requires **zero indirect deprecations in every copy**. The runner creates a sibling PHPUnit configuration with `ignoreIndirectDeprecations="false"` and uses `--ignore-baseline` and `--fail-on-deprecation`. The guard independently checks the raw events and rejects any extra diagnostic, even when the process already exits with code 1. Only the baseline's missing-key warning and the control's exact `AgentApi` deprecation are expected in their respective copies.
 
-Use [Actions → API Platform 8873 strict MCP](https://github.com/jajazpua/ChangeProof/actions/workflows/api-platform-8873-strict.yml) to run it manually. Changes under this pilot on `main` trigger both workflows. Check the final job status and `strict/strict-result.json` in the separate `api-platform-8873-strict-<run>-<attempt>` artifact. It retains the inputs, per-copy JUnit XML, process exits, resource scans, event streams and console logs for 14 days.
+The [runner](strict/run.py) derives a separate test kernel from the pinned fixture. Its compatibility check asks Composer to locate the legacy PropertyInfo type without loading it. The strict bootstrap sets `framework.property_info.with_constructor_extractor` to `false` to preserve Symfony 7.4 behavior and enables `framework.profiler.collect_serializer_data` for serializer tracing. Automatic profile collection remains off. The original kernel, PHPUnit configuration, tests, lock and historical evidence stay unchanged.
+
+Use [Actions → API Platform 8873 strict MCP](https://github.com/jajazpua/ChangeProof/actions/workflows/api-platform-8873-strict.yml) to run it manually. Changes under this pilot on `main` trigger both workflows. Check the final job status and `strict/strict-result.json` in the separate `api-platform-8873-strict-<run>-<attempt>` artifact. It retains the inputs, strict configuration, kernel fingerprint, per-copy JUnit XML, process exits, resource scans, event streams and console logs for 14 days.
 
 ## Repeat the comparison
 

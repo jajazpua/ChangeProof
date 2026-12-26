@@ -19,13 +19,42 @@ from run_variants import snapshot
 HERE = KIT / "strict"
 BOOTSTRAP = HERE / "bootstrap.php"
 PATCH = KIT / "patches/required_uri_variable_default_fix.patch"
+CONFIG = "phpunit.strict.xml"
+KERNEL = "tests/Fixtures/app/StrictBaseKernel.php"
 FLAGS = [
-    "--configuration", "phpunit.xml.dist", "--colors=never", "--ignore-baseline",
+    "--configuration", CONFIG, "--colors=never", "--ignore-baseline",
     "--display-deprecations", "--display-phpunit-deprecations", "--display-notices",
     "--fail-on-deprecation", "--fail-on-phpunit-deprecation", "--fail-on-notice",
     "--fail-on-warning", "--fail-on-phpunit-warning", "--fail-on-incomplete",
     "--fail-on-skipped", "--fail-on-risky", "--fail-on-empty-test-suite",
 ]
+
+
+def prepare_strict_inputs(root: Path) -> None:
+    """Derive siblings in this cold copy only. Keep both pinned files intact."""
+    def replace_once(text: str, old: str, new: str) -> str:
+        require(text.count(old) == 1, f"Expected exactly one strict input match for {old!r}")
+        return text.replace(old, new)
+
+    app = root / "tests/Fixtures/app/AppKernel.php"
+    config = root / "phpunit.xml.dist"
+    require(sha256(app) == "e128d2d62f26cbb900397a6b293c02137e2d3b3968110263feece339937dcb79",
+            "Unexpected pinned AppKernel")
+    require(sha256(config) == "aff56fd9ee0657e63fa623e7ebbeab65423b7b6282e19e716571f417d69643a2",
+            "Unexpected pinned PHPUnit configuration")
+
+    # The upstream compatibility probe only needs to know whether the old Type
+    # exists. Composer can answer that without loading the deprecated class.
+    kernel = app.read_text(encoding="utf-8")
+    kernel = replace_once(kernel, "class AppKernel extends Kernel", "class StrictBaseKernel extends Kernel")
+    kernel = replace_once(kernel, "!class_exists(Type::class)",
+                          "false === (require __DIR__.'/../../../vendor/autoload.php')->findFile(Type::class)")
+    with (root / KERNEL).open("x", encoding="utf-8") as out:
+        out.write(kernel)
+
+    xml = config.read_text(encoding="utf-8")
+    with (root / CONFIG).open("x", encoding="utf-8") as out:
+        out.write(replace_once(xml, 'ignoreIndirectDeprecations="true"', 'ignoreIndirectDeprecations="false"'))
 
 
 def execute(variant: str, root: Path, target: Path, paths: list[str], template: dict,
@@ -35,8 +64,13 @@ def execute(variant: str, root: Path, target: Path, paths: list[str], template: 
     if variant != "baseline":
         checked(["git", "apply", "--whitespace=error", str(PATCH)], root)
         require(sha256(root / FACTORY_FILE) == fixed_hash, "Unexpected factory patch")
+    prepare_strict_inputs(root)
+    checked(["php", "-l", KERNEL], root)
     before = snapshot(root, paths)
+    derived = {name: sha256(root / name) for name in (CONFIG, KERNEL)}
     write_json(target / "inputs.json", before)
+    write_json(target / "strict-inputs.json", derived)
+    shutil.copyfile(root / CONFIG, target / CONFIG)
     env = os.environ.copy()
     for key in ("DATABASE_URL", "RESOURCES", "APP_CACHE_DIR", "APP_LOG_DIR",
                 "SYMFONY_DOTENV_VARS", "KERNEL_CLASS"):
@@ -63,6 +97,8 @@ def execute(variant: str, root: Path, target: Path, paths: list[str], template: 
     indirect = validate_events(variant, (target / "events.txt").read_text(encoding="utf-8"),
                                root, list(junit["testcases"]))
     require(snapshot(root, paths) == before, "Inputs changed during the run")
+    require(all(sha256(root / name) == digest for name, digest in derived.items()),
+            "Strict inputs changed during the run")
     result = {"phpunit_exit": code, "tests": junit["test_count"],
               "assertions": junit["total_assertions"], "junit_sha256": junit["junit_sha256"],
               "failures": sum(t["status"] == "failure" for t in junit["testcases"].values()),
@@ -108,8 +144,11 @@ def run(source: Path, inputs: Path, out: Path, result: dict) -> None:
     require(not result["errors"] and len(result["variants"]) == 3, "Incomplete strict comparison")
     require(read_json(out / "control/inputs.json") == read_json(out / "fixed/inputs.json"),
             "Candidate and control inputs differ")
+    strict_inputs = read_json(out / "baseline/strict-inputs.json")
     baseline = read_json(out / "baseline/preflight.json")
     for v in ("fixed", "control"):
+        require(read_json(out / v / "strict-inputs.json") == strict_inputs,
+                "Strict kernel or PHPUnit configuration differs across copies")
         runtime = read_json(out / v / "preflight.json")
         for key in ("php", "php_binary_sha256", "loaded_extensions", "ini_file_sha256", "versions"):
             require(runtime[key] == baseline[key], f"PHP runtime changed: {key}")
@@ -120,7 +159,7 @@ def run(source: Path, inputs: Path, out: Path, result: dict) -> None:
 def summary(result: dict) -> str:
     lines = [
         "### Strict MCP · " + result["status"], "",
-        "| Copy | Tests | Assertions | Failures | Deprecations | Known indirect events | Exit |",
+        "| Copy | Tests | Assertions | Failures | Deprecations | Indirect events (limit 0) | Exit |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for name, row in result["variants"].items():

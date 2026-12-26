@@ -7,11 +7,13 @@ use ApiPlatform\Symfony\Bundle\DependencyInjection\Compiler\AttributeFilterPass;
 use ApiPlatform\Tests\Fixtures\TestBundle\ApiResource;
 use ApiPlatform\Tests\Fixtures\TestBundle\Entity\McpBook;
 use ApiPlatform\Tests\Functional\McpTest;
+use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 require getcwd().'/tests/Fixtures/app/bootstrap.php';
+require getcwd().'/tests/Fixtures/app/StrictBaseKernel.php';
 
 // Run the original filter compiler against the active MCP resources only.
 // All other compiler passes must see the original resource directories.
@@ -95,8 +97,18 @@ final class ScopeMcpDirectories implements CompilerPassInterface
     }
 }
 
-final class StrictMcpKernel extends AppKernel
+final class StrictMcpKernel extends StrictBaseKernel
 {
+    protected function configureContainer(ContainerBuilder $c, LoaderInterface $loader): void
+    {
+        parent::configureContainer($c, $loader);
+        // Pin Symfony 7.4's constructor behavior. Keep automatic profile collection off.
+        $c->loadFromExtension('framework', [
+            'property_info' => ['with_constructor_extractor' => false],
+            'profiler' => ['collect_serializer_data' => true],
+        ]);
+    }
+
     protected function build(ContainerBuilder $container): void
     {
         parent::build($container);
