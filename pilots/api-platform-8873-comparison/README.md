@@ -1,6 +1,6 @@
 # API Platform #8873 • missing URI identifier
 
-A request for `get_item_by_id` with empty arguments reached the provider without an `id`. The [original Actions run](https://github.com/jajazpua/ChangeProof/actions/runs/49457998946) returned JSON-RPC `-32603` (internal error). The regression test expects `-32602` (invalid parameters) and a root-level validation error that names the missing property.
+A request for `get_item_by_id` with empty arguments reached the provider without an `id`. The [archived PHPUnit log for run 49457998946](https://github.com/jajazpua/ChangeProof/blob/5b59657884a31d44f3acfc0198af9b12e6745dfc/pilots/api-platform-8873-comparison/historical/phpunit.log) records JSON-RPC `-32603` (internal error). The regression test expects `-32602` (invalid parameters) and a root-level validation error that names the missing property.
 
 ## Why this happened
 

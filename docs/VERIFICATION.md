@@ -38,7 +38,9 @@ Tracked text uses LF line endings through [Git attributes](../.gitattributes), p
 
 Historical fixture files and their manifests are preserved. A legitimate future change to a hashed fixture should update its manifest and explain why; never update hashes merely to conceal an unexpected mismatch.
 
-The original API Platform #8873 fixture records the scope of its initial schema audit. Its `NOT_RUN` field describes that audit. A [later Symfony run](https://github.com/jajazpua/ChangeProof/actions/runs/49457998946) found a mismatch in the missing-`id` case. The [comparison workflow](../pilots/api-platform-8873-comparison/README.md) checks the original failure and the candidate patch in separate working directories with the same dependencies. Check its own job result and JUnit reports for runtime evidence.
+The `NOT_RUN` field in the original API Platform #8873 fixture applies only to the initial schema audit. In Symfony run `49457998946`, a call without `id` returned `-32603` instead of `-32602`. The [archived PHPUnit log](https://github.com/jajazpua/ChangeProof/blob/5b59657884a31d44f3acfc0198af9b12e6745dfc/pilots/api-platform-8873-comparison/historical/phpunit.log) and [JUnit report](https://github.com/jajazpua/ChangeProof/blob/5b59657884a31d44f3acfc0198af9b12e6745dfc/pilots/api-platform-8873-comparison/historical/mcp-junit.xml) show one failure in 18 tests (167 assertions).
+
+The [comparison workflow](../pilots/api-platform-8873-comparison/README.md) tests both variants in separate working directories with the same dependencies. The [archived results for run 50249134960](https://github.com/jajazpua/ChangeProof/blob/3ec58c6301e5970322a18395f21eb5e8e0c49615/pilots/api-platform-8873-comparison/hosted/README.md) show the same failure before the candidate patch and 18 passing tests (173 assertions) after it. For a new run, check its own job status and JUnit reports.
 
 ## Public Postman replay
 
