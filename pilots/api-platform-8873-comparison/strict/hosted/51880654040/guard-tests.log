@@ -1,0 +1,24 @@
+test_exit_code_is_part_of_the_result (test_strict.ConsoleTests.test_exit_code_is_part_of_the_result) ... ok
+test_extra_diagnostics_despite_expected_footer (test_strict.ConsoleTests.test_extra_diagnostics_despite_expected_footer) ... ok
+test_misleading_failure_or_control_with_matching_exit_and_counts (test_strict.ConsoleTests.test_misleading_failure_or_control_with_matching_exit_and_counts) ... ok
+test_original_logs_are_not_strict_results (test_strict.ConsoleTests.test_original_logs_are_not_strict_results) ... ok
+test_pinned_runner_and_runtime (test_strict.ConsoleTests.test_pinned_runner_and_runtime) ... ok
+test_strict_outcomes (test_strict.ConsoleTests.test_strict_outcomes) ... ok
+test_every_former_symfony_event_now_fails_individually (test_strict.EventTests.test_every_former_symfony_event_now_fails_individually) ... ok
+test_exact_control_and_baseline_only (test_strict.EventTests.test_exact_control_and_baseline_only) ... ok
+test_incomplete_or_inconsistent_event_streams (test_strict.EventTests.test_incomplete_or_inconsistent_event_streams) ... ok
+test_other_diagnostics_cannot_hide_behind_expected_exit_codes (test_strict.EventTests.test_other_diagnostics_cannot_hide_behind_expected_exit_codes) ... ok
+test_zero_indirect_events_in_every_copy (test_strict.EventTests.test_zero_indirect_events_in_every_copy) ... ok
+test_all_three_outcomes_preserve_the_historical_assertions (test_strict.JUnitTests.test_all_three_outcomes_preserve_the_historical_assertions) ... ok
+test_missing_test_even_if_summary_is_adjusted (test_strict.JUnitTests.test_missing_test_even_if_summary_is_adjusted) ... ok
+test_skips_even_with_consistent_summary (test_strict.JUnitTests.test_skips_even_with_consistent_summary) ... ok
+test_unchanged_total_cannot_hide_redistributed_assertions (test_strict.JUnitTests.test_unchanged_total_cannot_hide_redistributed_assertions) ... ok
+test_unexpected_pass_or_failure (test_strict.JUnitTests.test_unexpected_pass_or_failure) ... ok
+test_wrong_failure_with_identical_counts (test_strict.JUnitTests.test_wrong_failure_with_identical_counts) ... ok
+test_bad_scope_or_incomplete_restoration (test_strict.ScanTests.test_bad_scope_or_incomplete_restoration) ... ok
+test_expected_scan_and_restoration (test_strict.ScanTests.test_expected_scan_and_restoration) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.015s
+
+OK

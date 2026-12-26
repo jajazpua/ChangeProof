@@ -1,0 +1,272 @@
+PHPUnit Started (PHPUnit 11.5.53 using PHP 8.3.38 (cli) on Linux)
+Test Runner Configured
+Bootstrap Finished (/home/runner/work/ChangeProof/ChangeProof/kit/pilots/api-platform-8873-comparison/strict/bootstrap.php)
+Event Facade Sealed
+Test Suite Loaded (18 tests)
+Test Runner Started
+Test Suite Sorted
+Test Suite Filtered (18 tests)
+Test Runner Execution Started (18 tests)
+Test Suite Started (ApiPlatform\Tests\Functional\McpTest, 18 tests)
+Before First Test Method Called (ApiPlatform\Tests\Functional\McpTest::setUpBeforeClass)
+Before First Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::setUpBeforeClass
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testBasicProvider)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testBasicProvider)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testBasicProvider)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testBasicProvider)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testInitializeAdvertisesMcpAppsExtension)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testInitializeAdvertisesMcpAppsExtension)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testInitializeAdvertisesMcpAppsExtension)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testInitializeAdvertisesMcpAppsExtension)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testBasicProcessor)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testBasicProcessor)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testBasicProcessor)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testBasicProcessor)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testCustomResultWithoutMetadata)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testCustomResultWithoutMetadata)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testCustomResultWithoutMetadata)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testCustomResultWithoutMetadata)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testCustomResultWithMetadata)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testCustomResultWithMetadata)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testCustomResultWithMetadata)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testCustomResultWithMetadata)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testValidationFailure)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testValidationFailure)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testValidationFailure)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testValidationFailure)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testToolCallRejectsArgumentsNotMatchingInputSchema)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testToolCallRejectsArgumentsNotMatchingInputSchema)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testToolCallRejectsArgumentsNotMatchingInputSchema)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testToolCallRejectsArgumentsNotMatchingInputSchema)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testValidationSuccess)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testValidationSuccess)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testValidationSuccess)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testValidationSuccess)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testMarkdownWithoutCodeBlock)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testMarkdownWithoutCodeBlock)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testMarkdownWithoutCodeBlock)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testMarkdownWithoutCodeBlock)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testMarkdownWithCodeBlock)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testMarkdownWithCodeBlock)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testMarkdownWithCodeBlock)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testMarkdownWithCodeBlock)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testToolsList)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testToolsList)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testToolsList)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testToolsList)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testToolUriVariablesAreInInputSchemaAndPassedToProvider)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testToolUriVariablesAreInInputSchemaAndPassedToProvider)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testToolUriVariablesAreInInputSchemaAndPassedToProvider)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testToolUriVariablesAreInInputSchemaAndPassedToProvider)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testToolUriVariableIdIsRequiredWhenCallingTool)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testToolUriVariableIdIsRequiredWhenCallingTool)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testToolUriVariableIdIsRequiredWhenCallingTool)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testToolUriVariableIdIsRequiredWhenCallingTool)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testMcpToolAttribute)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testMcpToolAttribute)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testMcpToolAttribute)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testMcpToolAttribute)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testMcpResource)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testMcpResource)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testMcpResource)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testMcpResource)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testMcpMarkdownContent)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testMcpMarkdownContent)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testMcpMarkdownContent)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testMcpMarkdownContent)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testMcpListBooks)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testMcpListBooks)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testMcpListBooks)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testMcpListBooks)
+Test Preparation Started (ApiPlatform\Tests\Functional\McpTest::testMcpListBooksDto)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose)
+Before Test Method Called (ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack)
+Before Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::keepBrowserKitAssertionsVerbose
+- ApiPlatform\Tests\Functional\McpTest::captureExceptionHandlerStack
+Test Prepared (ApiPlatform\Tests\Functional\McpTest::testMcpListBooksDto)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDown)
+After Test Method Called (ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack)
+After Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDown
+- ApiPlatform\Tests\Functional\McpTest::restoreExceptionHandlerStack
+Test Passed (ApiPlatform\Tests\Functional\McpTest::testMcpListBooksDto)
+Test Finished (ApiPlatform\Tests\Functional\McpTest::testMcpListBooksDto)
+After Last Test Method Called (ApiPlatform\Tests\Functional\McpTest::tearDownAfterClass)
+After Last Test Method Finished:
+- ApiPlatform\Tests\Functional\McpTest::tearDownAfterClass
+Test Suite Finished (ApiPlatform\Tests\Functional\McpTest, 18 tests)
+Test Runner Execution Finished
+Test Runner Finished
+PHPUnit Finished (Shell Exit Code: 0)

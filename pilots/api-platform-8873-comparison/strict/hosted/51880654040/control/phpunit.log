@@ -1,0 +1,21 @@
+PHPUnit 11.5.53 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.38
+Configuration: /tmp/strict-8873-acnik1uj/core/phpunit.strict.xml
+
+D.................                                                18 / 18 (100%)
+
+Time: 00:01.398, Memory: 95.00 MB
+
+1 test triggered 1 deprecation:
+
+1) /tmp/strict-8873-acnik1uj/core/src/Symfony/Bundle/DependencyInjection/Compiler/AttributeFilterPass.php:60
+Since api-platform/core 4.4: Declaring filters on "ApiPlatform\Tests\Fixtures\TestBundle\ApiResource\AgentApi" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.
+
+Triggered by:
+
+* ApiPlatform\Tests\Functional\McpTest::testBasicProvider
+  /tmp/strict-8873-acnik1uj/core/tests/Functional/McpTest.php:87
+
+OK, but there were issues!
+Tests: 18, Assertions: 173, Deprecations: 1.

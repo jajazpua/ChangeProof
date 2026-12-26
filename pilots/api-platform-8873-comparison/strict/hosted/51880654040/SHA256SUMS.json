@@ -1,0 +1,38 @@
+{
+  "algorithm": "SHA-256",
+  "source": {
+    "repository": "jajazpua/ChangeProof",
+    "commit": "4eec111dc1042e070ea0b013df5a58db53fded26",
+    "run_id": 51880654040,
+    "attempt": 1,
+    "artifact_id": 17886030757,
+    "zip_sha256": "25055de937794a31c5699dd4c2d57e0084dfacd36fbac02c759e3f59e37b4020"
+  },
+  "files": {
+    "baseline/command.json": "eecb19d8e74cfa1cd357955962838294c52b1cc6e567a4f925df7993a82300d6",
+    "baseline/events.txt": "2d532781c89a6b5ced37d197d6b3037d905685300349db89281ad005ad61025f",
+    "baseline/inputs.json": "32b7200a8203f1d9e33c726f468901f65dbc5f66a67666e37bf7a7e850374f43",
+    "baseline/junit.xml": "12aaf53e640c6428b30703f138e2e63302484130fdd7f56da1f664a90b6af7c2",
+    "baseline/phpunit.exit-code": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "baseline/phpunit.log": "6504cea9082055c1937b77d10f5d7abf657d715a0e41740f456ff84bbb0c3a18",
+    "baseline/scan.json": "7050da6207ec4018d974d2d920938314619e96a77ce2e729fb1fc7f69f970b6f",
+    "control/command.json": "6cdc6ad164755fe42dafcd8bf371173a53b35129abc755cd43e4428feb1c810d",
+    "control/events.txt": "1f83ac702b5e3c330f20d8df1e2355449790b47f02fc5df025fbd40cec5e6a00",
+    "control/inputs.json": "1835fee78c28981d9b20ff3f741994b0bc613940de0e308781608f97023da67e",
+    "control/junit.xml": "c7b1839a7fab58b5ea778dadc62d26e54001d6b2dcd80cff586ab8e97b9284c5",
+    "control/phpunit.exit-code": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "control/phpunit.log": "e43b3c81df986a8533db586f7d3965746bf225d4b5a494e54094e60d3933ff68",
+    "control/scan.json": "0912aa48c700144f0b59f90e67bf7a16365d1fe42af32b02c7149b96e0dfe592",
+    "fixed/command.json": "9271a9f5a7e81081e672b09bacf124e78111a18c35ee85ed2919eec12f519bb4",
+    "fixed/events.txt": "13a053678c56c60bb077abb121478dab41ed4cfbf098f87eee590a6abe0cd415",
+    "fixed/inputs.json": "1835fee78c28981d9b20ff3f741994b0bc613940de0e308781608f97023da67e",
+    "fixed/junit.xml": "f55fdad56a9ea3f9ed6ded997dfd81027bb9cc04b5fdcf9c5542ed44eb3a67d2",
+    "fixed/phpunit.exit-code": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "fixed/phpunit.log": "24ab5145296d145eee35ae57fd15a631e0450e616f35a215067060d91ab5cda1",
+    "fixed/scan.json": "7050da6207ec4018d974d2d920938314619e96a77ce2e729fb1fc7f69f970b6f",
+    "guard-tests.log": "8e63139ca4a93a02d6ff10abc79db7de82d557746f3339f5abc2ab1fadf0562f",
+    "phpunit.strict.xml": "99374bbe224a977ff645f875fe074ef514d70d003284d776752266721dc5f4da",
+    "strict-inputs.json": "e5567c654d73d18f8e0a13a90a804685eb773f74d48e532a785ba051546d8d13",
+    "strict-result.json": "1ce225983dd03a4a173db754ec4bdd695a2b0a24b97a92f3e551c57dce307f40"
+  }
+}

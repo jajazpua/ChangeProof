@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "php",
+    "vendor/bin/phpunit",
+    "--configuration",
+    "phpunit.strict.xml",
+    "--colors=never",
+    "--ignore-baseline",
+    "--display-deprecations",
+    "--display-phpunit-deprecations",
+    "--display-notices",
+    "--fail-on-deprecation",
+    "--fail-on-phpunit-deprecation",
+    "--fail-on-notice",
+    "--fail-on-warning",
+    "--fail-on-phpunit-warning",
+    "--fail-on-incomplete",
+    "--fail-on-skipped",
+    "--fail-on-risky",
+    "--fail-on-empty-test-suite",
+    "--bootstrap",
+    "/home/runner/work/ChangeProof/ChangeProof/kit/pilots/api-platform-8873-comparison/strict/bootstrap.php",
+    "--log-junit",
+    "/home/runner/work/ChangeProof/ChangeProof/reports/strict/baseline/junit.xml",
+    "--log-events-text",
+    "/home/runner/work/ChangeProof/ChangeProof/reports/strict/baseline/events.txt",
+    "tests/Functional/McpTest.php"
+  ],
+  "variant": "baseline",
+  "EXTRA_FILTER_CONTROL": "0"
+}

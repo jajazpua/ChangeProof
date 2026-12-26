@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "commit": "4eec111dc1042e070ea0b013df5a58db53fded26",
+  "run_id": "51880654040",
+  "attempt": "1",
+  "scope": "McpTest only; isolated filter registration",
+  "variants": {
+    "baseline": {
+      "phpunit_exit": 1,
+      "tests": 18,
+      "assertions": 167,
+      "junit_sha256": "12aaf53e640c6428b30703f138e2e63302484130fdd7f56da1f664a90b6af7c2",
+      "failures": 1,
+      "resources": 7,
+      "known_indirect_events": 0,
+      "reported_deprecations": 0,
+      "outcome": "EXPECTED_ID_FAILURE"
+    },
+    "fixed": {
+      "phpunit_exit": 0,
+      "tests": 18,
+      "assertions": 173,
+      "junit_sha256": "f55fdad56a9ea3f9ed6ded997dfd81027bb9cc04b5fdcf9c5542ed44eb3a67d2",
+      "failures": 0,
+      "resources": 7,
+      "known_indirect_events": 0,
+      "reported_deprecations": 0,
+      "outcome": "PASS"
+    },
+    "control": {
+      "phpunit_exit": 1,
+      "tests": 18,
+      "assertions": 173,
+      "junit_sha256": "c7b1839a7fab58b5ea778dadc62d26e54001d6b2dcd80cff586ab8e97b9284c5",
+      "failures": 0,
+      "resources": 8,
+      "known_indirect_events": 0,
+      "reported_deprecations": 1,
+      "outcome": "EXPECTED_DEPRECATION_REJECTED"
+    }
+  },
+  "errors": [],
+  "packages": 222,
+  "core_sha": "87e14ee723dd901cc5ce890e4e4c9d414a78b5b3",
+  "bootstrap_sha256": "02d192f5791d5275c0566074e2953c00e7db407777e866636128e5f232e372c4",
+  "template": {
+    "composer_lock_sha256": "83e599a519a141dbcbff8ce6ea3bfb7e3931f535d9d84a346452efc1ef15e293",
+    "composer_json_sha256": "99edcdcbb80f4e383ab005d7bff12797eca7f4beb935479c7b22a0b270f08975",
+    "vendor_tree_sha256": "7c29ae60d57c08a8808c3cc0ab8852164f1d97b6ddc536c761c4a8df5425831c",
+    "vendor_entries": 19276,
+    "installed_graph_sha256": "d5f51b3f7a9428ce339319660e13f3bd695825ec471732234d3136774a32e8eb",
+    "tracked_source_tree_sha256": "62811279c825be85710655a2c848a79739c027333b106f1360fa237e6693d54b",
+    "test_source_sha256": "38758682e451a503f8618d55f83a5ea8af716106eb2352c879ee5cb6e8140c40",
+    "factory_sha256": "01448c1138aec75c0d8603af830ea98d5d74f662b5f8c9b3801ec28486b0fa7c",
+    "phpunit_config_sha256": "aff56fd9ee0657e63fa623e7ebbeab65423b7b6282e19e716571f417d69643a2"
+  },
+  "php": "8.3.38",
+  "phpunit": "11.5.53"
+}

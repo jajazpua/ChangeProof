@@ -1,0 +1,11 @@
+{
+  "composer_lock_sha256": "83e599a519a141dbcbff8ce6ea3bfb7e3931f535d9d84a346452efc1ef15e293",
+  "composer_json_sha256": "99edcdcbb80f4e383ab005d7bff12797eca7f4beb935479c7b22a0b270f08975",
+  "vendor_tree_sha256": "7c29ae60d57c08a8808c3cc0ab8852164f1d97b6ddc536c761c4a8df5425831c",
+  "vendor_entries": 19276,
+  "installed_graph_sha256": "d5f51b3f7a9428ce339319660e13f3bd695825ec471732234d3136774a32e8eb",
+  "tracked_source_tree_sha256": "fd97ff65b4cf284dbb8d454a9945effb55d3fa4f87fe860ef50594fbb0dbcbbc",
+  "test_source_sha256": "38758682e451a503f8618d55f83a5ea8af716106eb2352c879ee5cb6e8140c40",
+  "factory_sha256": "22fb452515ff9e7147f569bd90f44cf437b753f97b40dd52650d312f7dda9d8e",
+  "phpunit_config_sha256": "aff56fd9ee0657e63fa623e7ebbeab65423b7b6282e19e716571f417d69643a2"
+}

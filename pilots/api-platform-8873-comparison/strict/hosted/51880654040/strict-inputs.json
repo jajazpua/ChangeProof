@@ -1,0 +1,4 @@
+{
+  "phpunit.strict.xml": "99374bbe224a977ff645f875fe074ef514d70d003284d776752266721dc5f4da",
+  "tests/Fixtures/app/StrictBaseKernel.php": "e75fe95df9e45875b2fe4ebb3631261bd21ee65a85ba4c469edf93799122b48e"
+}

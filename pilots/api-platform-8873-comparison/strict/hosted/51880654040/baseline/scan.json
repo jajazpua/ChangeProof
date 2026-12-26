@@ -1,0 +1,13 @@
+{
+    "resources": [
+        "ApiPlatform\\Tests\\Fixtures\\TestBundle\\ApiResource\\McpToolAttribute",
+        "ApiPlatform\\Tests\\Fixtures\\TestBundle\\ApiResource\\McpToolWithUriVariables",
+        "ApiPlatform\\Tests\\Fixtures\\TestBundle\\Entity\\McpBook",
+        "ApiPlatform\\Tests\\Fixtures\\TestBundle\\ApiResource\\McpTools",
+        "ApiPlatform\\Tests\\Fixtures\\TestBundle\\ApiResource\\McpWithMarkdown",
+        "ApiPlatform\\Tests\\Fixtures\\TestBundle\\ApiResource\\McpResourceExample",
+        "ApiPlatform\\Tests\\Fixtures\\TestBundle\\ApiResource\\McpAppExample"
+    ],
+    "restored": true,
+    "control": false
+}
