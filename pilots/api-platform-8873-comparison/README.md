@@ -24,6 +24,22 @@ The patched test reached all nine assertions in the missing-`id` case. The origi
 
 These results cover the pinned MCP functional class in the Symfony test kernel. They do not establish behavior for all API Platform suites, released versions or deployed endpoints. The test does not instrument provider call counts or run the private ChangeProof analyzer. The patch is a candidate for review.
 
+## Strict MCP check
+
+The [strict workflow](../../.github/workflows/api-platform-8873-strict.yml) runs independently. The historical comparison above still scans all fixture directories and checks the original console output. The [strict bootstrap](strict/bootstrap.php) limits only Symfony's filter registration pass to the seven resources declared by `McpTest`, then restores the directories. This avoids registering deprecated `#[ApiFilter]` declarations on unrelated fixtures.
+
+All three runs start with cold copies of the same locked installation. The [guard](strict/guard.py) checks the method list, per-test assertion counts, JUnit results, resource scan, logs, events and actual process exits.
+
+| Copy | Required result for all 18 tests | PHPUnit exit |
+| --- | --- | ---: |
+| Baseline | 167 assertions, only the missing-`id` failure and its PHP warning, zero reported deprecations | 1 |
+| Candidate | 173 assertions, no failures, warnings or reported deprecations | 0 |
+| Candidate plus `AgentApi` | 173 assertions, all tests pass but exactly one known deprecation must fail the process | 1 |
+
+The strict runs use `--ignore-baseline` and `--fail-on-deprecation`. PHPUnit still excludes indirect dependency events from the console. The guard checks the raw event log separately and permits at most four known Symfony occurrences, matching their messages, origins and counts. A new deprecation or an extra occurrence fails the job.
+
+Use [Actions → API Platform 8873 strict MCP](https://github.com/jajazpua/ChangeProof/actions/workflows/api-platform-8873-strict.yml) to run it manually. Changes under this pilot on `main` trigger both workflows. Check the final job status and `strict/strict-result.json` in the separate `api-platform-8873-strict-<run>-<attempt>` artifact. It retains the inputs, per-copy JUnit XML, process exits, resource scans, event streams and console logs for 14 days.
+
 ## Repeat the comparison
 
 Open [Actions → API Platform 8873 comparison](https://github.com/jajazpua/ChangeProof/actions/workflows/api-platform-8873-compare.yml) and select **Run workflow**. The [workflow](../../.github/workflows/api-platform-8873-compare.yml) also runs when the comparison files change on `main` or `verify/api-platform-8873-compare`. It has read-only repository permissions.

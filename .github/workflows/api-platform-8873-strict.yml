@@ -1,0 +1,112 @@
+name: API Platform 8873 strict MCP
+run-name: API Platform 8873 - strict MCP and deprecation control
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, verify/api-platform-8873-strict]
+    paths:
+      - .github/workflows/api-platform-8873-strict.yml
+      - pilots/api-platform-8873-comparison/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: strict-mcp-8873-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  strict-mcp:
+    name: Strict MCP / 18 tests and deprecation control
+    if: github.repository == 'jajazpua/ChangeProof' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    env:
+      KIT: kit/pilots/api-platform-8873-comparison
+      COMPOSER_ROOT_VERSION: 5.0.x-dev
+      COMPOSER_NO_INTERACTION: '1'
+      APP_ENV: test
+      APP_PHPUNIT: 'true'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Initialize separate evidence directory
+        run: |
+          mkdir reports
+          echo "Strict MCP requires a successful job and strict/strict-result.json with status PASS." > reports/README.txt
+
+      - name: Check out the strict check and pinned comparison kit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: kit
+          persist-credentials: false
+
+      - name: Check out the original regression test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: jajazpua/ChangeProof
+          ref: 9c2e37fbebfd215c20f70511f3b751ed2a1a31af
+          path: submitted
+          persist-credentials: false
+
+      - name: Check out the pinned API Platform source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: api-platform/core
+          ref: 87e14ee723dd901cc5ce890e4e4c9d414a78b5b3
+          path: api-platform
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+
+      - name: Verify historical inputs and strict acceptance rules
+        run: |
+          set -euo pipefail
+          lock="$KIT/historical/composer.lock"
+          base64 --decode "$lock.xz.b64" | xz --decompress --memlimit-decompress=64MiB > "$lock"
+          echo "83e599a519a141dbcbff8ce6ea3bfb7e3931f535d9d84a346452efc1ef15e293  $lock" | sha256sum --check -
+          python -B "$KIT/scripts/prepare.py" --kit "$KIT" --upstream api-platform \
+            --submitted submitted --reports reports/inputs
+          python -B -m unittest discover -s "$KIT/strict" -p test_strict.py -v 2>&1 | tee reports/guard-tests.log
+
+      - name: Set up PHP 8.3 and Composer 2.9.8
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.3'
+          tools: composer:2.9.8
+          extensions: bcmath, ctype, curl, dom, fileinfo, filter, iconv, intl, mbstring, openssl, pdo, pdo_sqlite, simplexml, sodium, sqlite3, tokenizer, xml, xmlreader, xmlwriter, zip
+          ini-values: memory_limit=-1
+          coverage: none
+
+      - name: Install the recovered lock without updating dependencies
+        working-directory: api-platform
+        env:
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ github.token }}"}}'
+        run: |
+          set -euo pipefail
+          composer --version
+          composer validate --no-check-publish --no-interaction --no-plugins
+          composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+          composer check-platform-reqs --format=json --no-interaction --no-plugins > ../reports/platform.json
+
+      - name: Check missing id, patched MCP and the AgentApi control in cold copies
+        run: |
+          set -euo pipefail
+          php -l "$KIT/strict/bootstrap.php"
+          python -B "$KIT/strict/run.py" --upstream api-platform --inputs reports/inputs \
+            --output reports/strict 2>&1 | tee reports/strict.log
+
+      - name: Save strict evidence separately even after a failure
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: api-platform-8873-strict-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/
+          if-no-files-found: error
+          retention-days: 14
