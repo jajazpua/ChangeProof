@@ -7,8 +7,9 @@ body:
       value: |
         This is a public issue. Share only public or sanitized information.
         No credentials, confidential URLs, personal information or payment details.
-        This service is separate from the $49 static contract review.
-        Scope, price and delivery are agreed before paid work starts.
+        Runtime testing is quoted separately from the $19, $29 and $49 static reviews.
+        The minimum charge is $19. We confirm scope, price and delivery manually.
+        There is no online checkout.
   - type: textarea
     id: operations
     attributes:

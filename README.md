@@ -6,7 +6,7 @@
 
 Review one public or sanitized interface or compare two versions. Understand **what changed**, **which callers may be affected**, and **what to test before rollout** — with a reviewed, source-linked report instead of an opaque PASS/FAIL.
 
-> **Service today:** supervised contract analysis and manual review. No unattended hosted analysis API or automated checkout. Share only public or sanitized material; pricing and delivery terms are agreed before paid work.
+> **Reviews start at $19.** Every review includes a manual check of your public or sanitized specification. We confirm the scope, price and delivery date with you before work starts. There is no online checkout.
 
 ---
 
@@ -14,11 +14,11 @@ Review one public or sanitized interface or compare two versions. Understand **w
 
 | One-time price (USD) | Scope | What you receive |
 | --- | --- | --- |
-| **Starter · $19** | One schema or operation in one version | A short review with one concrete risk and a suggested test |
+| **Starter · $19** | One OpenAPI or MCP specification in a single version | A focused assessment and a suggested test |
 | **Standard · $29** | One API operation or MCP tool across two versions | A comparison with a reproducible regression example |
 | **Professional · $49** | Up to three operations or tools in one contract across two versions | An HTML report with evidence, affected callers and prioritized checks |
 
-[Compare plans and see what each review includes](https://changeproofapi.com/pricing?utm_source=github)
+**[Request the $19 Starter review](https://changeproofapi.com/quote?plan=starter)** · [Compare all plans](https://changeproofapi.com/pricing?utm_source=github)
 
 ### Professional review
 
@@ -83,21 +83,17 @@ We publish the inputs, reasoning and limitations available for each case. These 
 
 **[View the complete evidence and case-study index](docs/PUBLIC_EVIDENCE.md)** · [How evidence is checked](docs/VERIFICATION.md)
 
-## Choose the right engagement
+## Request a review
 
-| | **Free compatibility pilot** | **Scoped paid review** |
-| --- | --- | --- |
-| **Best for** | One focused question about two public/sanitized MCP or OpenAPI versions. | A release or migration decision. Choose a plan above or request a quote for a larger review. |
-| **Scope** | A limited supervised assessment, subject to suitability and capacity. | Agreed deliverables, comparison boundaries and report format before work starts. |
-| **How to start** | **[Request a free pilot](https://changeproofapi.com/pilot?utm_source=github)** | **[Request a quote on our website](https://changeproofapi.com/quote?utm_source=github)** or [use GitHub](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) |
+[Request a quote on our website](https://changeproofapi.com/quote?utm_source=github) or [use the public GitHub form](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml). If you are unsure which plan fits, describe your release decision. We will confirm the price before reviewing your specification.
 
-**Unsure which plan fits?** Tell us what you want to check. We agree on scope, price and delivery before work starts. Requesting a quote is free.
+To see the format first, [open the sample report](demo/README.md). The demo uses prepared examples only.
 
 ## How it works
 
 1. **Tell us the decision.** For example: “Can existing clients safely adopt this OpenAPI update?” or “Will an old agent call the new MCP tool schema?”
 2. **Share a public or sanitized definition.** Starter needs one version. For a comparison, include both versions. JSON/YAML, release links or revision identifiers are sufficient for initial scoping. No credentials or production access.
-3. **Confirm scope and price (if paid).** The review is performed under owner supervision; findings are checked before delivery.
+3. **Agree on the scope, price and delivery date.** We check the findings before sending your report.
 4. **Use the evidence.** Receive a scoped report and focused test recommendations. Validate actual application behavior with your own integration tests.
 
 ## Straight answers

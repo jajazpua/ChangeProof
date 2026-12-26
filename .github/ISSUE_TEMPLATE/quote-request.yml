@@ -1,23 +1,21 @@
 name: "ChangeProof — Paid Compatibility Check (Request a Quote)"
-description: "Request a manual quote for a supervised MCP/OpenAPI compatibility report. No payment is collected here."
+description: "MCP and OpenAPI reviews start at $19. We confirm pricing manually before work begins."
 title: "[Quote] "
 body:
   - type: markdown
     attributes:
       value: |
-        ## Request a quote — no checkout or payment on GitHub
-        Choose a one-time [review plan](https://changeproofapi.com/pricing?utm_source=github) or ask for a custom quote.
-        Starter covers one version. Standard compares one operation or tool across two versions.
-        The **$49 Professional review** covers up to three selected operations or tools in one contract across two versions.
-        We confirm the scope before work starts. Larger reviews are quoted separately.
-        This is a **public issue**. Share only public or sanitized contract information.
-        Do not include credentials, private specifications, personal contact information,
-        wallet keys, confidential endpoints, customer data, or payment details.
-        We first review the scope, then agree a price and delivery terms **before**
-        performing paid work. The report is delivered manually. Payment arrangements
-        are handled separately only after explicit agreement; there is no production
-        checkout or public hosted ChangeProof API yet.
-        For a no-cost evaluation instead, use the separate **Free Compatibility Pilot** template.
+        ## Request a compatibility review
+        Reviews start at **$19** for [one specification in one version](https://changeproofapi.com/quote?plan=starter).
+        Standard ($29) compares one operation or tool across two versions.
+        Professional ($49) compares up to three in one contract across two versions.
+        See [all plans](https://changeproofapi.com/pricing?utm_source=github) or [preview a report with sample data](https://github.com/jajazpua/ChangeProof/blob/main/demo/README.md).
+
+        We confirm the scope, price and delivery date with you before work starts.
+        This form submits a request only. There is no online checkout.
+
+        **GitHub issues are public.** Share only public or sanitized information.
+        Omit credentials, personal details, customer data, private links and payment information.
   - type: dropdown
     id: definition-type
     attributes:
@@ -54,9 +52,9 @@ body:
     attributes:
       label: "Expected scope"
       options:
-        - "$19 Starter review — one schema or operation in one version"
+        - "$19 Starter review — one specification in one version"
         - "$29 Standard review — one API operation or MCP tool across two versions"
-        - "$49 Professional review — one comparison, up to 3 operations/tools (subject to confirmation)"
+        - "$49 Professional review — up to three operations or tools in one contract across two versions"
         - "Several changes or definitions"
         - "Recurring checks (discovery only; no hosted service promised)"
         - "Unsure — please help scope"
@@ -66,7 +64,7 @@ body:
     id: selected-operations
     attributes:
       label: "Schema, operations or tools to review"
-      description: "Name the schema, HTTP method and path, operationId or MCP tool. Choose one for Starter or Standard, and up to three for Professional. If unsure, write 'Please help select the scope'."
+      description: "Name the specification for Starter, one operation or tool for Standard, or up to three for Professional. If unsure, describe the decision you need to make."
       placeholder: |
         POST /orders
         operationId: getOrder
@@ -92,5 +90,5 @@ body:
       options:
         - label: "I will share only public or sanitized information in this GitHub issue."
           required: true
-        - label: "I understand this is a quote request, not an order or payment, and work starts only after we agree on scope and price."
+        - label: "I am requesting a quote. Reviews start at $19 and work begins only after we agree on scope and price."
           required: true

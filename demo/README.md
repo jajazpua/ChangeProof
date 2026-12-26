@@ -27,6 +27,10 @@ The `findings.json` companion file is available below. It repeats the reported s
 
 The report is a static layout sample. It does not authenticate input file provenance or imply that all findings are independent breaking changes.
 
-**[Request the $49 compatibility review](https://changeproofapi.com/quote?plan=professional&utm_source=github)** · [See a one-page OpenAPI sample (PDF)](stripe-openapi-sample-report.pdf) · [GitHub quote alternative](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) · [Request a focused free pilot](https://changeproofapi.com/pilot?utm_source=github)
+## Review your own specification
 
-The $49 Professional review covers two versions of one public or sanitized contract and up to three selected operations or tools. Scope, price and delivery terms are confirmed before work starts. Requesting a quote is free.
+[Starter ($19)](https://changeproofapi.com/quote?plan=starter) covers a single specification in one version. Standard ($29) compares one operation or tool across two versions. [Professional ($49)](https://changeproofapi.com/quote?plan=professional&utm_source=github) covers up to three in one contract across two versions.
+
+We confirm the scope, price and delivery date manually before work starts. There is no online checkout.
+
+[Compare plans](https://changeproofapi.com/pricing?utm_source=github) · [See a one-page OpenAPI sample (PDF)](stripe-openapi-sample-report.pdf) · [Request a quote on GitHub](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml)

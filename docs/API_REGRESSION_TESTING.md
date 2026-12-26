@@ -1,6 +1,6 @@
 # API regression testing with Postman and Newman
 
-A separately scoped, supervised service for checking actual HTTP responses against agreed expectations in a customer-authorized test environment. This is distinct from the $49 static OpenAPI/MCP compatibility review.
+A separately scoped, supervised service for checking actual HTTP responses against agreed expectations in a customer-authorized test environment. Runtime testing requires a separate quote. The $19, $29 and $49 [static reviews](../README.md#choose-a-compatibility-review) cover contract analysis only.
 
 ## Scope and delivery
 
@@ -8,7 +8,7 @@ A separately scoped, supervised service for checking actual HTTP responses again
 - Start with up to three selected operations and agreed positive/negative cases. Larger scopes require a separate quote.
 - Use a local mock or explicitly authorized staging environment. No production writes, destructive tests, load tests or security testing are included.
 - Deliver an importable Postman collection, Newman execution results (JSON and JUnit), a readable HTML summary and reproduction instructions, as agreed.
-- Price and delivery date are confirmed manually before paid work starts. No automatic checkout or unattended hosted runner.
+- The minimum charge is $19. We confirm the price and delivery date manually before work starts. There is no online checkout.
 
 ## Acceptance criteria
 

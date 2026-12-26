@@ -81,4 +81,4 @@ The patch targets the [upstream functional test file](https://github.com/api-pla
 
 ## Request a similar review
 
-**[Request the $49 compatibility review](https://changeproofapi.com/quote?plan=professional&utm_source=github)** for one pair of public or sanitized MCP/OpenAPI contracts and up to three operations/tools. Scope, price and delivery terms are confirmed before work starts. [See the sample report](../../demo/stripe-openapi-sample-report.pdf) or [request a focused free pilot](https://changeproofapi.com/pilot?utm_source=github).
+**[Request the $49 compatibility review](https://changeproofapi.com/quote?plan=professional&utm_source=github)** for one pair of public or sanitized MCP/OpenAPI contracts and up to three operations/tools. Scope, price and delivery terms are confirmed before work starts. [See the sample report](../../demo/stripe-openapi-sample-report.pdf) or [request a $19 Starter review of one specification in one version](https://changeproofapi.com/quote?plan=starter).

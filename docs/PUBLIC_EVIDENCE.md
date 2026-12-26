@@ -150,8 +150,8 @@ This table illustrates contract reasoning; it is **not** a measured production f
 
 ## Request a review
 
-For the **$49 Professional review**, provide two versions of one public or sanitized MCP/OpenAPI contract, select up to three operations or tools, and state the decision the report should support. Scope, price and delivery terms are confirmed before work starts. Larger reviews are quoted separately.
+[Starter ($19)](https://changeproofapi.com/quote?plan=starter) covers one specification in one version. Standard ($29) compares one operation or tool across two versions. [Professional ($49)](https://changeproofapi.com/quote?plan=professional&utm_source=github) covers up to three operations or tools in one contract across two versions.
 
-**[Request the $49 compatibility review](https://changeproofapi.com/quote?plan=professional&utm_source=github)** · [See a sample report (PDF)](../demo/stripe-openapi-sample-report.pdf) · [GitHub quote alternative](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml) · [Request a focused free pilot](https://changeproofapi.com/pilot?utm_source=github)
+Share only public or sanitized material. We confirm the scope, price and delivery date manually before work starts. There is no online checkout.
 
-Paid work requires individual agreement on scope, delivery and price. No public unattended analysis endpoint or automated checkout is currently offered.
+[Compare plans](https://changeproofapi.com/pricing?utm_source=github) · [See a sample report (PDF)](../demo/stripe-openapi-sample-report.pdf) · [Request a quote on GitHub](https://github.com/jajazpua/ChangeProof/issues/new?template=quote-request.yml)
