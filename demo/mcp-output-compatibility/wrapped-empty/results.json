@@ -1,0 +1,57 @@
+{
+  "id": "wrapped_empty",
+  "fixture_sha256": "cac63088ac4d7eed91a589a5d9fd407e9dd27b75ab9a827d5a8ea4adada6ca99",
+  "expected": {
+    "structuredContent": {
+      "result": []
+    },
+    "all_checks": true
+  },
+  "total": 2,
+  "passed": 2,
+  "failed": 0,
+  "results": [
+    {
+      "protocol": "2025-11-25",
+      "schema_sha256": "268a5f82ba70fd7e4b6dc4aa1e64f116f74b4d0edcb69dc046829c79dd4e97e7",
+      "observed": {
+        "structuredContent": {
+          "result": []
+        },
+        "decoded_text": {
+          "result": []
+        }
+      },
+      "checks": {
+        "list": true,
+        "schema": true,
+        "call": true,
+        "value": true,
+        "exact_empty_array": true,
+        "matching_text": true
+      },
+      "passed": true
+    },
+    {
+      "protocol": "2026-07-28",
+      "schema_sha256": "2e3a8972df2154523045cd33e388f8856b3505cbcd7d38d048f3cd3cf6c5d937",
+      "observed": {
+        "structuredContent": {
+          "result": []
+        },
+        "decoded_text": {
+          "result": []
+        }
+      },
+      "checks": {
+        "list": true,
+        "schema": true,
+        "call": true,
+        "value": true,
+        "exact_empty_array": true,
+        "matching_text": true
+      },
+      "passed": true
+    }
+  ]
+}

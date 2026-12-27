@@ -1,0 +1,48 @@
+{
+  "id": "wrapped_empty",
+  "tools": [
+    {
+      "name": "health",
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "name": "list_files",
+      "inputSchema": {
+        "type": "object"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "result"
+        ]
+      }
+    }
+  ],
+  "call": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"result\":[]}"
+      }
+    ],
+    "structuredContent": {
+      "result": []
+    }
+  }
+}

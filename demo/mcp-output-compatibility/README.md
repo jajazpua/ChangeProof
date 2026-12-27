@@ -4,6 +4,8 @@
 
 **[Open the interactive report](https://changeproofapi.com/mcp-output-compatibility?utm_source=github)** · [HTML file for offline reading](report.html) · [Request a compatibility review](https://changeproofapi.com/quote?utm_source=github)
 
+**[Addendum · Wrapped null and empty array](wrapped-empty/README.md)** · Case 11 covers null. The empty array passed two separate local checks, one per protocol version.
+
 ## Release decision
 
 For consumers on both versions, test an object with a required `result` field containing the list (case 06). Update the advertised schema and returned value together. Plan the migration for callers already expecting an array. If you choose text only (case 07), clients lose the structured value.
