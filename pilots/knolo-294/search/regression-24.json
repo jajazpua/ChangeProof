@@ -1,0 +1,170 @@
+[
+  {
+    "id": "H01",
+    "query": "The admin can invoke a command that a limited account cannot see. What must I compare before calling it a release removal?",
+    "expected": "cptoolgone",
+    "theme": "filtered-catalog",
+    "rationale": "This chapter checks catalog visibility and authorization scope before classifying a tool as removed."
+  },
+  {
+    "id": "H02",
+    "query": "A similarly described operation appears under a different name. Will existing integrations follow it automatically?",
+    "expected": "cptoolgone",
+    "theme": "removed-tool",
+    "rationale": "This chapter explains name-based dispatch and the migration need for a forwarding alias."
+  },
+  {
+    "id": "H03",
+    "query": "An older request has no postal region field, and the updated validator rejects it. What evidence identifies the input change?",
+    "expected": "cprequired",
+    "theme": "required-input",
+    "rationale": "This chapter requires identifying the newly required property in the validation error."
+  },
+  {
+    "id": "H04",
+    "query": "A previously omittable field is now enforced. Which three request variants should I use to verify a repair?",
+    "expected": "cprequired",
+    "theme": "required-input",
+    "rationale": "This chapter specifies omitted, valid and explicit null inputs for a missing-field repair."
+  },
+  {
+    "id": "H05",
+    "query": "A nested option used to allow three literals, but the update allows only two. How do I measure which callers lose support?",
+    "expected": "cpenum",
+    "theme": "enum-narrowing",
+    "rationale": "This chapter checks nested constraints and reruns each formerly accepted enum value."
+  },
+  {
+    "id": "H06",
+    "query": "A formerly legal choice is rejected when sent in its original uppercase spelling. Should my compatibility probe normalize case?",
+    "expected": "cpenum",
+    "theme": "enum-narrowing",
+    "rationale": "This chapter says to preserve the spelling and case of formerly accepted values."
+  },
+  {
+    "id": "H07",
+    "query": "A customer lookup uses \"0007\" on the wire. Can a migration blindly parse digit strings before dispatch?",
+    "expected": "cptype",
+    "theme": "identifier-type",
+    "rationale": "This chapter warns about leading-zero loss and opaque identifier collisions during numeric conversion."
+  },
+  {
+    "id": "H08",
+    "query": "A new endpoint accepts numeric identifiers only. What evidence is needed before an adapter rewrites legacy string keys?",
+    "expected": "cptype",
+    "theme": "identifier-type",
+    "rationale": "This chapter requires a documented mapping and collision checks before numeric conversion."
+  },
+  {
+    "id": "H09",
+    "query": "A valid request returns null where an installed application expects a string. How do I isolate a reader regression?",
+    "expected": "cpresult",
+    "theme": "nullable-result",
+    "rationale": "This chapter validates the candidate reply against its own schema and then checks the unmodified reply with the old reader."
+  },
+  {
+    "id": "H10",
+    "query": "We want to widen a result field so it can be null. What deployment sequence protects existing string-only consumers?",
+    "expected": "cpresult",
+    "theme": "nullable-result",
+    "rationale": "This chapter recommends versioning the result and migrating readers before widening it."
+  },
+  {
+    "id": "H11",
+    "query": "When one call fails, what should a successful call from the same tool exercise to serve as a control?",
+    "expected": "cpstable",
+    "theme": "passing-control",
+    "rationale": "This chapter says a passing control should exercise the same tool and field as the failing call."
+  },
+  {
+    "id": "H12",
+    "query": "A control request passes the input schema check. Which claims about that request would still need a separate check?",
+    "expected": "cpstable",
+    "theme": "passing-control",
+    "rationale": "This chapter distinguishes input validation from output compatibility, execution success and business equivalence."
+  },
+  {
+    "id": "H13",
+    "query": "An archived sample violates the schema that shipped with the earlier build. Should it contribute to the newly broken count?",
+    "expected": "cpinvalid",
+    "theme": "invalid-baseline",
+    "rationale": "This chapter excludes baseline-rejected requests from the newly broken count."
+  },
+  {
+    "id": "H14",
+    "query": "A saved integration trace and the earlier published contract disagree. What should I collect before changing the baseline?",
+    "expected": "cpinvalid",
+    "theme": "invalid-baseline",
+    "rationale": "This chapter calls for recording implementation-contract discrepancies and obtaining a documented example."
+  },
+  {
+    "id": "H15",
+    "query": "Do changed descriptions in the Knolo tool catalog constitute evidence that an existing consumer failed?",
+    "expected": "cpknolo",
+    "theme": "runtime-chain",
+    "rationale": "This chapter explicitly says a changed tool description does not establish caller failure."
+  },
+  {
+    "id": "H16",
+    "query": "For a local Knolo upgrade test, what should stay fixed apart from the MCP release under comparison?",
+    "expected": "cpknolo",
+    "theme": "runtime-chain",
+    "rationale": "This chapter lists the image bytes, policy, principal, query and dependencies as experimental controls."
+  },
+  {
+    "id": "H17",
+    "query": "What will it cost to mail a two-pound package from Phoenix to Toronto this Friday?",
+    "expected": null,
+    "theme": "live-quote",
+    "rationale": "The playbook describes compatibility semantics and provides no shipping rates."
+  },
+  {
+    "id": "H18",
+    "query": "Which parcel carrier offers the cheapest next-day quote to a Canadian postal code?",
+    "expected": null,
+    "theme": "live-quote",
+    "rationale": "The playbook has no current carrier quotes or rate comparisons."
+  },
+  {
+    "id": "H19",
+    "query": "How do I order a replacement printhead for my desktop label printer?",
+    "expected": null,
+    "theme": "overlap-printer",
+    "rationale": "The label examples concern serialized formats and contain no printer purchasing or repair guidance."
+  },
+  {
+    "id": "H20",
+    "query": "Which public URL do I call to track shipment 0012 from my order?",
+    "expected": null,
+    "theme": "overlap-tracking",
+    "rationale": "The identifier example is synthetic and provides no live shipment lookup URL."
+  },
+  {
+    "id": "H21",
+    "query": "How can I convert a PDF shipping label to an SVG image for a website?",
+    "expected": null,
+    "theme": "overlap-format",
+    "rationale": "The playbook describes accepted formats and compatibility controls, rather than a document conversion procedure."
+  },
+  {
+    "id": "H22",
+    "query": "What water temperature is best for steeping green tea?",
+    "expected": null,
+    "theme": "unrelated",
+    "rationale": "The playbook contains no tea preparation guidance."
+  },
+  {
+    "id": "H23",
+    "query": "How should I clean dried paint from a window frame?",
+    "expected": null,
+    "theme": "unrelated",
+    "rationale": "The playbook has no household cleaning instructions."
+  },
+  {
+    "id": "H24",
+    "query": "Which constellations are visible from a city rooftop in winter?",
+    "expected": null,
+    "theme": "unrelated",
+    "rationale": "The playbook has no astronomy information."
+  }
+]

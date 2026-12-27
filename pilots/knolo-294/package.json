@@ -8,7 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test replay.test.mjs && node pack.mjs test && node review.mjs --check && node historical.mjs && node --test custom.test.mjs report.test.mjs && node --test dual.test.mjs integrity.test.mjs search/rank.test.mjs ui.test.mjs && node integrity.mjs --check && node search/run.mjs --check && node workbench.mjs --check",
+    "test": "node --test replay.test.mjs && node pack.mjs test && node review.mjs --check && node historical.mjs && node --test custom.test.mjs report.test.mjs && node --test dual.test.mjs integrity.test.mjs search/rank.test.mjs search/local-policy.test.mjs ui.test.mjs && node integrity.mjs --check && node search/run.mjs --check && node workbench.mjs --check",
     "historical": "node historical.mjs",
     "test:browser": "node browser-check.mjs",
     "replay": "node replay.mjs",
@@ -22,6 +22,8 @@
     "verify:fixtures": "node pack.mjs verify",
     "diagnose": "node replay.mjs dual.json --dual-json",
     "search": "node search/run.mjs --check",
+    "search:local": "node search/local.mjs",
+    "search:local:check": "node search/evaluate-local.mjs --check",
     "test:integrity": "node --test integrity.test.mjs && node integrity.mjs --check",
     "test:upgrade": "node --test upgrade/gate.test.mjs",
     "test:ui": "node workbench.mjs --check && node --test ui.test.mjs"
