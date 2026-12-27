@@ -14,11 +14,11 @@ Review one public or sanitized interface or compare two versions. Understand **w
 
 | One-time price (USD) | Scope | What you receive |
 | --- | --- | --- |
-| **Starter · $19** | One OpenAPI or MCP specification in a single version | A focused assessment and a suggested test |
-| **Standard · $29** | One API operation or MCP tool across two versions | A comparison with a reproducible regression example |
-| **Professional · $49** | Up to three operations or tools in one contract across two versions | An HTML report with evidence, affected callers and prioritized checks |
+| **[Starter · $19](https://changeproofapi.com/quote?plan=starter&utm_source=github)** | One schema or operation in a single OpenAPI or MCP version | A focused assessment and a suggested test |
+| **[Standard · $29](https://changeproofapi.com/quote?plan=standard&utm_source=github)** | One API operation or MCP tool across two versions | A comparison with a reproducible regression example |
+| **[Professional · $49](https://changeproofapi.com/quote?plan=professional&utm_source=github)** | Up to three operations or tools in one contract across two versions | An HTML report with evidence, affected callers and prioritized checks |
 
-**[Request the $19 Starter review](https://changeproofapi.com/quote?plan=starter)** · [Compare all plans](https://changeproofapi.com/pricing?utm_source=github)
+[Compare all plans](https://changeproofapi.com/pricing?utm_source=github)
 
 ### Professional review
 
