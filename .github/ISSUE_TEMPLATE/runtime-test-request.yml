@@ -10,6 +10,7 @@ body:
         Runtime testing is quoted separately from the $19, $29 and $49 static reviews.
         The minimum charge is $19. We confirm scope, price and delivery manually.
         There is no online checkout.
+        [See ChangeProof's retry testing packages](https://changeproofapi.com/retry-testing).
   - type: textarea
     id: operations
     attributes:
@@ -24,6 +25,20 @@ body:
       description: "Describe expected status, fields, types and other agreed assertions."
     validations:
       required: true
+  - type: dropdown
+    id: retry_package
+    attributes:
+      label: "Retry testing package"
+      description: >-
+        Choose a package for your quote if you know which one you need. Any HTTP
+        readback counts toward the operation limit.
+      options:
+        - "Response Check"
+        - "Side-Effect Check"
+        - "Release Regression"
+        - "Help me choose"
+    validations:
+      required: false
   - type: textarea
     id: retry_contract
     attributes:
@@ -31,9 +46,12 @@ body:
       description: >-
         For retry testing, include the key scope and lifetime, whether the original
         response should be replayed, and what should happen if a key is reused with
-        changed input. Describe the expected committed effects and any authorized
-        way to verify them. Mention if pending operations or lost responses can be
-        reproduced in the test environment.
+        changed input. Describe the expected effects and how they could be
+        verified. We model writes on a local mock. Mention whether pending work
+        or lost responses can be reproduced in a test fixture. Authorized
+        staging checks are read-only. If your team has run the scenario there,
+        describe the type of evidence that links the request and retry to the
+        observed state.
     validations:
       required: false
   - type: dropdown
