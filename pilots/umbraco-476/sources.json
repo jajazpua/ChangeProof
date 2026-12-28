@@ -1,0 +1,37 @@
+{
+  "repository": "https://github.com/umbraco/Umbraco-CMS-MCP-Editor",
+  "issue": "https://github.com/umbraco/Umbraco-CMS-MCP-Editor/issues/476",
+  "pullRequest": "https://github.com/umbraco/Umbraco-CMS-MCP-Editor/pull/483",
+  "pullRequestAuthor": "hifi-phil",
+  "mergedAt": "2026-12-26T21:35:12Z",
+  "prBase": {
+    "commit": "be4993c6daecb18eaa276ee1d94fd707372af414",
+    "helperBlob": "feef40e7f5a2ea0d611ecf25e238d9db7f27f94f",
+    "url": "https://github.com/umbraco/Umbraco-CMS-MCP-Editor/blob/be4993c6daecb18eaa276ee1d94fd707372af414/src/umbraco-api/tools/helpers/publish-with-descendants.ts"
+  },
+  "helperPath": "src/umbraco-api/tools/helpers/publish-with-descendants.ts",
+  "parser": "parsePublishWithDescendantsStatus",
+  "before": {
+    "commit": "b343e4f06fd4fb7ead260de6659d01fc294c98f5",
+    "helperBlob": "feef40e7f5a2ea0d611ecf25e238d9db7f27f94f",
+    "file": "upstream/before.ts.txt",
+    "sha256": "79fb9c9c6cf7403b28015dffe670aeeafd77a22af99d7505d227bd01c31736ed",
+    "parserLinesInclusive": [
+      50,
+      67
+    ],
+    "url": "https://github.com/umbraco/Umbraco-CMS-MCP-Editor/blob/b343e4f06fd4fb7ead260de6659d01fc294c98f5/src/umbraco-api/tools/helpers/publish-with-descendants.ts#L50-L67"
+  },
+  "after": {
+    "commit": "94db41ad0e1de1bcfd9257b681aa13889111db3d",
+    "helperBlob": "4d8ed5d174d92b03244a72c07976a83938b6bdb9",
+    "file": "upstream/after.ts.txt",
+    "sha256": "dacecdf048786ae7896cabf6d38e9c326dc9bb60a63339fd1e8b788f55b515a6",
+    "parserLinesInclusive": [
+      55,
+      74
+    ],
+    "url": "https://github.com/umbraco/Umbraco-CMS-MCP-Editor/blob/94db41ad0e1de1bcfd9257b681aa13889111db3d/src/umbraco-api/tools/helpers/publish-with-descendants.ts#L55-L74"
+  },
+  "published": "historical/issuecomment-8137805536.json"
+}

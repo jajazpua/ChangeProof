@@ -1,0 +1,232 @@
+{
+  "node": "v24.24.0",
+  "recordedOn": "2026-12-28",
+  "scope": "Local parser-only replay on 12 synthetic inputs reconstructed from published categories",
+  "beforeCommit": "b343e4f06fd4fb7ead260de6659d01fc294c98f5",
+  "afterCommit": "94db41ad0e1de1bcfd9257b681aa13889111db3d",
+  "summary": {
+    "total": 12,
+    "beforePassed": 11,
+    "afterPassed": 12,
+    "beforeFailures": [
+      "empty-object"
+    ],
+    "afterFailures": [],
+    "changedReturns": [],
+    "changedWarningCounts": [
+      {
+        "input": {},
+        "before": 1,
+        "after": 0
+      }
+    ]
+  },
+  "rows": [
+    {
+      "id": "legacy-string",
+      "before": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 0,
+        "pass": true
+      },
+      "after": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 0,
+        "pass": true
+      }
+    },
+    {
+      "id": "empty-object",
+      "before": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": false
+      },
+      "after": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 0,
+        "pass": true
+      }
+    },
+    {
+      "id": "empty-array",
+      "before": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      },
+      "after": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      }
+    },
+    {
+      "id": "nonempty-array",
+      "before": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      },
+      "after": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      }
+    },
+    {
+      "id": "other-object",
+      "before": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      },
+      "after": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      }
+    },
+    {
+      "id": "in-progress",
+      "before": {
+        "returned": {
+          "complete": false,
+          "taskId": "job-7"
+        },
+        "warnings": 0,
+        "pass": true
+      },
+      "after": {
+        "returned": {
+          "complete": false,
+          "taskId": "job-7"
+        },
+        "warnings": 0,
+        "pass": true
+      }
+    },
+    {
+      "id": "missing-id",
+      "before": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      },
+      "after": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      }
+    },
+    {
+      "id": "null-id",
+      "before": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      },
+      "after": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      }
+    },
+    {
+      "id": "numeric-id",
+      "before": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      },
+      "after": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      }
+    },
+    {
+      "id": "null",
+      "before": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      },
+      "after": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      }
+    },
+    {
+      "id": "other-string",
+      "before": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      },
+      "after": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      }
+    },
+    {
+      "id": "number",
+      "before": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      },
+      "after": {
+        "returned": {
+          "complete": true
+        },
+        "warnings": 1,
+        "pass": true
+      }
+    }
+  ]
+}

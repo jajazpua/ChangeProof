@@ -1,0 +1,14 @@
+[
+  {"id":"legacy-string",  "input":"",                                      "expected":{"complete":true},  "warn":0},
+  {"id":"empty-object",   "input":{},                                      "expected":{"complete":true},  "warn":0},
+  {"id":"empty-array",    "input":[],                                      "expected":{"complete":true},  "warn":1},
+  {"id":"nonempty-array", "input":[1],                                     "expected":{"complete":true},  "warn":1},
+  {"id":"other-object",   "input":{"foo":"bar"},                           "expected":{"complete":true},  "warn":1},
+  {"id":"in-progress",    "input":{"status":"in-progress","taskId":"job-7"},"expected":{"complete":false,"taskId":"job-7"}, "warn":0},
+  {"id":"missing-id",     "input":{"status":"in-progress"},                "expected":{"complete":true},  "warn":1},
+  {"id":"null-id",        "input":{"status":"in-progress","taskId":null},  "expected":{"complete":true},  "warn":1},
+  {"id":"numeric-id",     "input":{"status":"in-progress","taskId":42},    "expected":{"complete":true},  "warn":1},
+  {"id":"null",           "input":null,                                    "expected":{"complete":true},  "warn":1},
+  {"id":"other-string",   "input":"unexpected",                            "expected":{"complete":true},  "warn":1},
+  {"id":"number",         "input":17,                                      "expected":{"complete":true},  "warn":1}
+]

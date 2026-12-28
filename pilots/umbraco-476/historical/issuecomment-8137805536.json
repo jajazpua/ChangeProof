@@ -1,0 +1,20 @@
+{
+  "url": "https://github.com/umbraco/Umbraco-CMS-MCP-Editor/issues/476#issuecomment-8137805536",
+  "author": "jajazpua",
+  "postedAt": "2026-12-28T03:22:35Z",
+  "body": "Thanks for the fix in #483! I followed up with an independent ChangeProof regression check of the merged parser using the same synthetic inputs on both revisions.\n\n**Result: 11/12 before → 12/12 after** (each case checks both the returned status and the number of warnings).\n\n| Synthetic payload | Result before and after | Warnings before → after |\n| --- | --- | --- |\n| `\"\"` | complete | 0 → 0 |\n| `{}` | complete | **1 → 0** |\n| `[]`, `[1]` | complete (each) | 1 → 1 (each) |\n| Unrelated object | complete | 1 → 1 |\n| Valid in-progress marker with string task ID | in progress, same task ID | 0 → 0 |\n| In-progress marker with missing, null or numeric task ID | complete (each, existing fallback) | 1 → 1 (each) |\n| Null, unexpected string or number | complete (each) | 1 → 1 (each) |\n\nAll 12 return values were unchanged and matched the expected behavior. The only warning-count change was the intended one for the empty-object success payload; the array and malformed-marker warnings are preserved. This confirms the targeted fix in the isolated parser.\n\n**Revisions:** [before (b343e4f)](https://github.com/umbraco/Umbraco-CMS-MCP-Editor/blob/b343e4f06fd4fb7ead260de6659d01fc294c98f5/src/umbraco-api/tools/helpers/publish-with-descendants.ts) (identical helper blob to the PR base), [after (94db41a, merged #483)](https://github.com/umbraco/Umbraco-CMS-MCP-Editor/blob/94db41ad0e1de1bcfd9257b681aa13889111db3d/src/umbraco-api/tools/helpers/publish-with-descendants.ts).\n\nMethod: extracted only the original `parsePublishWithDescendantsStatus` function from each pinned source file, stripped TypeScript annotations using Node v24.24.0, executed in an isolated context with captured `console.warn`, and compared the returned objects and warning counts to expectations. No CMS instance, network calls, dependency update, or full integration suite was involved; this is not a release-wide compatibility claim.\n\nJeka · ChangeProof  \nAI-assisted local checks and summary (OpenAI).",
+  "node": "v24.24.0",
+  "beforePassed": 11,
+  "afterPassed": 12,
+  "total": 12,
+  "changedWarningCounts": [
+    {
+      "input": {},
+      "before": 1,
+      "after": 0
+    }
+  ],
+  "changedReturns": 0,
+  "bodySha256": "0e0f7a9d495a0c46277f465e7ab2017590e34d800a4e35276749e52fc1616fea",
+  "scope": "Archived GitHub comment by ChangeProof. The original raw test files were not attached."
+}
